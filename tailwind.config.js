@@ -8,10 +8,37 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          light: '#f0fdf4',
-          DEFAULT: '#16a34a',
-          dark: '#14532d',
+        mit: {
+          blue: {
+            light: '#f0f3ff',
+            DEFAULT: '#2d3e94',
+            dark: '#1f2b68',
+          },
+          orange: {
+            light: '#fff3eb',
+            DEFAULT: '#f16522',
+            dark: '#c94b12',
+          },
+          green: {
+            light: '#eefdf4',
+            DEFAULT: '#0fa14b',
+            dark: '#0a6f33',
+          }
+        },
+        primary: {
+          light: '#f0f3ff',
+          DEFAULT: '#2d3e94',
+          dark: '#1f2b68',
+        },
+        secondary: {
+          light: '#fff3eb',
+          DEFAULT: '#f16522',
+          dark: '#c94b12',
+        },
+        accent: {
+          light: '#eefdf4',
+          DEFAULT: '#0fa14b',
+          dark: '#0a6f33',
         }
       }
     },
