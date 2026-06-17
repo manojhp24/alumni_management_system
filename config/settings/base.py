@@ -34,15 +34,6 @@ INSTALLED_APPS = [
 
     # Custom Feature Apps
     'apps.authentication',
-    'apps.alumni',
-    'apps.students',
-    'apps.events',
-    'apps.jobs',
-    'apps.mentorship',
-    'apps.communications',
-    'apps.notifications',
-    'apps.reports',
-    'apps.dashboard',
 ]
 
 MIDDLEWARE = [
