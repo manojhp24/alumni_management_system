@@ -1,0 +1,141 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Manage Events - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors">Admin</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Manage Events</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-6">
+    <!-- Header -->
+    <div>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Manage Campus Events</h1>
+        <p class="text-xs text-slate-500 font-semibold mt-0.5">Post new events and manage active events listings.</p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Event Creation Form Panel -->
+        <div class="bg-white border border-slate-100 p-6 rounded-3xl shadow-sm lg:col-span-1 h-fit space-y-6">
+            <div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider pb-3 border-b border-slate-100">Post New Event</h3>
+            </div>
+            
+            <form method="POST" action="{% url 'admin_events_list' %}" class="space-y-4">
+                {% csrf_token %}
+                
+                <!-- Title -->
+                <div class="space-y-1.5">
+                    <label for="id_title" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Event Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <p class="text-[10px] font-bold text-rose-600">{{ form.title.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Venue -->
+                <div class="space-y-1.5">
+                    <label for="id_venue" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Venue</label>
+                    {{ form.venue }}
+                    {% if form.venue.errors %}
+                        <p class="text-[10px] font-bold text-rose-600">{{ form.venue.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Date & Time -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="id_date" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Date</label>
+                        {{ form.date }}
+                        {% if form.date.errors %}
+                            <p class="text-[10px] font-bold text-rose-600">{{ form.date.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_time" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Time</label>
+                        {{ form.time }}
+                        {% if form.time.errors %}
+                            <p class="text-[10px] font-bold text-rose-600">{{ form.time.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-1.5">
+                    <label for="id_description" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <p class="text-[10px] font-bold text-rose-600">{{ form.description.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full py-3.5 bg-mit-green hover:bg-mit-green-dark text-white font-extrabold text-xs rounded-xl shadow-md shadow-mit-green/15 hover:shadow-lg transition-all duration-200 uppercase tracking-wider">
+                    Create Event Post
+                </button>
+            </form>
+        </div>
+
+        <!-- Event List Panel -->
+        <div class="lg:col-span-2 space-y-6">
+            <div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider pb-3 border-b border-slate-100">Scheduled Events ({{ events|length }})</h3>
+            </div>
+
+            {% if events %}
+            <div class="space-y-4">
+                {% for event in events %}
+                <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 bg-mit-green-light text-mit-green text-[9px] font-black uppercase tracking-widest rounded-lg">Active</span>
+                            <span class="text-xs font-bold text-slate-400">{{ event.date }} at {{ event.time }}</span>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-800 tracking-tight">{{ event.title }}</h4>
+                        <p class="text-xs text-slate-500 font-semibold leading-relaxed">{{ event.description }}</p>
+                        
+                        <div class="flex items-center gap-4 text-xs font-bold text-slate-400 mt-2 uppercase tracking-wide">
+                            <span class="flex items-center gap-1">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                {{ event.venue }}
+                            </span>
+                            <span class="flex items-center gap-1">
+                                Posted by: <span class="text-slate-600 font-extrabold">{{ event.created_by.username }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Delete Form -->
+                    <form action="{% url 'admin_event_delete' event.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete event \'{{ event.title }}\'?');" class="md:self-start flex-shrink-0">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold rounded-lg transition-colors text-[10px] uppercase">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-sm">
+                <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                <p class="text-sm font-bold text-slate-400">No events scheduled.</p>
+                <p class="text-xs text-slate-400/80 mt-1 font-semibold">Post your first event using the form on the left.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

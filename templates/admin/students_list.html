@@ -1,0 +1,126 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Manage Students - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors">Admin</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Students List</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Manage Students</h1>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">View and manage all registered student profiles.</p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Filter & Search Panel -->
+    <div class="bg-white border border-slate-100 p-4 rounded-3xl shadow-sm">
+        <form method="GET" action="{% url 'admin_students_list' %}" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <!-- Search Keyword -->
+            <div class="relative sm:col-span-2">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <input type="text" name="q" value="{{ q }}" class="block w-full pl-11 pr-4 py-3 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-slate-50 focus:bg-white" placeholder="Search by name, email, or USN...">
+            </div>
+
+            <!-- Department Filter -->
+            <div>
+                <select name="department" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-slate-50 focus:bg-white">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Batch Filter / Submit -->
+            <div class="flex gap-2">
+                <select name="batch" class="flex-grow block px-4 py-3 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-slate-50 focus:bg-white">
+                    <option value="">All Batches</option>
+                    {% for batch in batches %}
+                    <option value="{{ batch }}" {% if selected_batch == batch %}selected{% endif %}>{{ batch }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="px-5 bg-mit-green hover:bg-mit-green-dark text-white rounded-xl shadow-md shadow-mit-green/15 hover:shadow-lg transition-all duration-200 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Students Table -->
+    <div class="bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden">
+        {% if students %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead>
+                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th class="py-4 px-6">USN / Roll Number</th>
+                        <th class="py-4 px-6">Full Name</th>
+                        <th class="py-4 px-6">Email Address</th>
+                        <th class="py-4 px-6">Department</th>
+                        <th class="py-4 px-6">Batch</th>
+                        <th class="py-4 px-6">Phone</th>
+                        <th class="py-4 px-6 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-semibold text-slate-600">
+                    {% for student in students %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-4.5 px-6 font-extrabold text-slate-800 tracking-tight hover:text-mit-green transition-colors">
+                            <a href="{% url 'admin_student_profile_view' student.id %}">{{ student.usn }}</a>
+                        </td>
+                        <td class="py-4.5 px-6">
+                            <a href="{% url 'admin_student_profile_view' student.id %}" class="flex items-center gap-2 group">
+                                <div class="w-7 h-7 rounded-full bg-mit-green-light/30 text-mit-green font-bold flex items-center justify-center text-[10px] group-hover:bg-mit-green group-hover:text-white transition-colors">
+                                    {{ student.user.username|slice:":2"|upper }}
+                                </div>
+                                <span class="group-hover:text-mit-green transition-colors">{{ student.user.first_name|default:student.user.username }} {{ student.user.last_name|default:"" }}</span>
+                            </a>
+                        </td>
+                        <td class="py-4.5 px-6">{{ student.user.email }}</td>
+                        <td class="py-4.5 px-6"><span class="px-2.5 py-1 bg-slate-100 text-slate-600 font-bold rounded-lg text-[10px] uppercase">{{ student.department }}</span></td>
+                        <td class="py-4.5 px-6 font-bold text-slate-700">{{ student.batch }}</td>
+                        <td class="py-4.5 px-6">{{ student.phone }}</td>
+                        <td class="py-4.5 px-6 text-right">
+                            <form action="{% url 'admin_students_list' %}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete student account {{ student.user.username }}?');" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="student_id" value="{{ student.id }}">
+                                <input type="hidden" name="action" value="delete">
+                                <button type="submit" class="px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold rounded-lg transition-colors text-[10px] uppercase">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-16 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            <p class="text-sm font-bold text-slate-400">No students registered yet matching filters.</p>
+            <p class="text-xs text-slate-400/80 mt-1 font-semibold">Try modifying your search or dropdown filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

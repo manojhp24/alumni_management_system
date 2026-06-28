@@ -1,0 +1,82 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Edit Notice - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors">Admin</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<a href="{% url 'admin_notices_list' %}" class="text-slate-400 hover:text-slate-600 transition-colors">Manage Notices</a>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Edit Notice</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-6 max-w-2xl">
+    <!-- Header -->
+    <div>
+        <a href="{% url 'admin_notices_list' %}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-mit-green transition-colors uppercase tracking-wider mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Manage Notices
+        </a>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Edit Notice Announcement</h1>
+        <p class="text-xs text-slate-500 font-semibold mt-0.5">Modify announcement details for the SAMS portal.</p>
+    </div>
+
+    <!-- Edit Card -->
+    <div class="bg-white border border-slate-100 p-6 md:p-8 rounded-3xl shadow-sm space-y-6">
+        <form method="POST" action="{% url 'admin_notice_edit' notice.id %}" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Title -->
+            <div class="space-y-1.5">
+                <label for="id_title" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Notice Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <p class="text-[10px] font-bold text-rose-600">{{ form.title.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Target Audience & Category Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Target Audience -->
+                <div class="space-y-1.5">
+                    <label for="id_target_audience" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Target Audience</label>
+                    {{ form.target_audience }}
+                    {% if form.target_audience.errors %}
+                        <p class="text-[10px] font-bold text-rose-600">{{ form.target_audience.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Category -->
+                <div class="space-y-1.5">
+                    <label for="id_category" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <p class="text-[10px] font-bold text-rose-600">{{ form.category.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="space-y-1.5">
+                <label for="id_content" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Notice Content</label>
+                {{ form.content }}
+                {% if form.content.errors %}
+                    <p class="text-[10px] font-bold text-rose-600">{{ form.content.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Submit -->
+            <div class="flex items-center gap-3 pt-2">
+                <a href="{% url 'admin_notices_list' %}" class="flex-1 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs rounded-xl transition-all duration-200 uppercase tracking-wider text-center">
+                    Cancel
+                </a>
+                <button type="submit" class="flex-1 py-3.5 bg-mit-green hover:bg-mit-green-dark text-white font-extrabold text-xs rounded-xl shadow-md shadow-mit-green/15 hover:shadow-lg transition-all duration-200 uppercase tracking-wider">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

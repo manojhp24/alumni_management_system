@@ -1,0 +1,227 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Event Details - {{ event.title }} - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Events</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<a href="{% url 'event_upcoming_list' %}" class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Upcoming</a>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold truncate">Event Details</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+    <!-- Back button -->
+    <div>
+        <a href="{% url 'event_upcoming_list' %}" class="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider group">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Events
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-3">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl text-xs font-bold border flex items-center justify-between {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.style.display='none'" class="text-lg leading-none font-bold hover:opacity-75">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Event Hero Info Card -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-6 relative overflow-hidden">
+        <!-- Visual Top Banner Gradient Accent depending on role -->
+        <div class="absolute top-0 left-0 right-0 h-1.5 
+            {% if user_role == 'student' %}bg-gradient-to-r from-mit-orange to-amber-500
+            {% else %}bg-gradient-to-r from-mit-blue to-indigo-500{% endif %}">
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div class="space-y-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider bg-slate-100 text-slate-500 border border-slate-200">
+                    SAMS Campus Event
+                </span>
+                <h1 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight leading-snug">
+                    {{ event.title }}
+                </h1>
+            </div>
+            
+            <div class="flex-shrink-0">
+                {% if has_started %}
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-slate-50 text-slate-500 border border-slate-200 shadow-sm">
+                    Expired / Started
+                </span>
+                {% elif reg_status == 'REGISTERED' %}
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Registration Confirmed
+                </span>
+                {% elif reg_status == 'CANCELLED' %}
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shadow-sm">
+                    Registration Cancelled
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 shadow-sm">
+                    Open for Registration
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Schedule & Venue Details Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs font-bold text-slate-600">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                </div>
+                <div>
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Date</span>
+                    <span class="text-slate-800">{{ event.date|date:"l, F d, Y" }}</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <div>
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Time</span>
+                    <span class="text-slate-800">{{ event.time|time:"H:i" }} IST</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                </div>
+                <div>
+                    <span class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Venue</span>
+                    <span class="text-slate-800 truncate block max-w-[150px]">{{ event.venue }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description block -->
+        <div class="space-y-2">
+            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-2 border-b border-slate-100">About the Event</h3>
+            <p class="text-xs text-slate-600 font-semibold leading-relaxed whitespace-pre-line">
+                {{ event.description }}
+            </p>
+        </div>
+
+        <!-- Statistics/Registered Counts -->
+        <div class="flex items-center gap-2 text-xs text-slate-500 font-semibold pt-2">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span>Total Participants Registered: <span class="font-extrabold text-slate-700">{{ total_participants }}</span></span>
+        </div>
+
+        <!-- Action Box -->
+        <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
+            <div class="text-xs font-bold text-slate-500">
+                {% if reg_status == 'REGISTERED' %}
+                You are registered. You can cancel your slot before the event begins.
+                {% elif has_started %}
+                This event has already started. Registrations/cancellations are locked.
+                {% else %}
+                Confirm your participation to secure a seat.
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-3">
+                {% if has_started %}
+                    <span class="inline-flex items-center justify-center px-5 py-3 border border-slate-200 text-slate-400 bg-slate-50 rounded-xl text-xs font-black uppercase tracking-wider select-none">
+                        Registration Closed
+                    </span>
+                {% else %}
+                    {% if not reg_status or reg_status == 'CANCELLED' %}
+                    <button type="button" onclick="openRegisterModal()" class="inline-flex items-center justify-center px-6 py-3 text-white rounded-xl text-xs font-black transition-all duration-200 uppercase tracking-wider shadow-md
+                        {% if user_role == 'student' %}bg-mit-orange hover:bg-mit-orange-dark shadow-mit-orange/15{% else %}bg-mit-blue hover:bg-mit-blue-dark shadow-mit-blue/15{% endif %}">
+                        Register Now
+                    </button>
+                    {% elif reg_status == 'REGISTERED' %}
+                    <form method="POST" action="{% url 'event_cancel_registration_view' reg.id %}" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center justify-center px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors uppercase tracking-wider shadow-md shadow-rose-600/10">
+                            Cancel Registration
+                        </button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Registration Confirmation Modal -->
+<div id="register-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div id="register-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
+    
+    <!-- Modal Content -->
+    <div id="register-modal-panel" class="relative bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl border border-slate-100 transform scale-95 opacity-0 transition-all duration-300">
+        <!-- Close Button -->
+        <button type="button" onclick="closeRegisterModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div class="p-6">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center mb-4 border
+                {% if user_role == 'student' %}bg-mit-orange-light/10 text-mit-orange border-mit-orange/15{% else %}bg-mit-blue-light/10 text-mit-blue border-mit-blue/15{% endif %}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+            </div>
+            
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-2">Confirm Event Registration</h3>
+            <p class="text-xs text-slate-500 font-semibold leading-relaxed mb-6">
+                Are you sure you want to register for <span class="font-extrabold text-slate-700">{{ event.title }}</span>? This will add you to the participant list and reserve your slot.
+            </p>
+            
+            <form method="POST" action="{% url 'event_register_view' event.id %}" class="flex gap-3">
+                {% csrf_token %}
+                <button type="button" onclick="closeRegisterModal()" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    No, Cancel
+                </button>
+                <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-white rounded-xl text-xs font-bold transition-colors uppercase tracking-wider shadow-md
+                    {% if user_role == 'student' %}bg-mit-orange hover:bg-mit-orange-dark shadow-mit-orange/10{% else %}bg-mit-blue hover:bg-mit-blue-dark shadow-mit-blue/10{% endif %}">
+                    Yes, Confirm
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openRegisterModal() {
+        const modal = document.getElementById('register-modal');
+        const backdrop = document.getElementById('register-modal-backdrop');
+        const panel = document.getElementById('register-modal-panel');
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            panel.classList.remove('scale-95', 'opacity-0');
+            panel.classList.add('scale-100', 'opacity-100');
+        }, 50);
+    }
+    
+    function closeRegisterModal() {
+        const modal = document.getElementById('register-modal');
+        const backdrop = document.getElementById('register-modal-backdrop');
+        const panel = document.getElementById('register-modal-panel');
+        
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('scale-100', 'opacity-100');
+        panel.classList.add('scale-95', 'opacity-0');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Request Details - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Communication</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Details</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
+    <!-- Back Link -->
+    <div>
+        {% if is_admin %}
+        <a href="{% url 'admin_requests_list' %}" class="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider group">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Roster
+        </a>
+        {% elif is_student %}
+        <a href="{% url 'student_requests_list' %}" class="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider group">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Requests
+        </a>
+        {% else %}
+        <a href="{% url 'alumni_requests_list' %}" class="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider group">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Requests
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Request Status Header Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-[9px] font-black uppercase tracking-wider text-slate-500 border border-slate-200">
+                    {{ req.get_request_type_display }}
+                </span>
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                    Sent on {{ req.created_at|date:"M d, Y &bull; H:i" }}
+                </span>
+            </div>
+            <h2 class="text-lg font-black text-slate-800 tracking-tight leading-snug mt-1">
+                {{ req.subject }}
+            </h2>
+        </div>
+        <div>
+            {% if req.status == 'PENDING' %}
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                Pending Review
+            </span>
+            {% elif req.status == 'ACCEPTED' %}
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                Approved / Active
+            </span>
+            {% elif req.status == 'COMPLETED' %}
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Completed
+            </span>
+            {% elif req.status == 'REJECTED' %}
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                Declined
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Student & Alumni Profiles Split Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Student Info Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Student (Sender)</h3>
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-mit-orange/10 border border-mit-orange/15 text-mit-orange flex items-center justify-center font-extrabold text-base select-none">
+                    {{ req.student.user.username|slice:":2"|upper }}
+                </div>
+                <div class="space-y-0.5">
+                    <h4 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                        {{ req.student.user.first_name }} {{ req.student.user.last_name }}
+                    </h4>
+                    <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">USN: {{ req.student.usn }}</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-y-3 gap-x-2 pt-2 text-xs font-semibold text-slate-600">
+                <div>
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Department</span>
+                    <span class="text-slate-800 font-bold">{{ req.student.department }}</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Graduation Batch</span>
+                    <span class="text-slate-800 font-bold">Class of {{ req.student.batch }}</span>
+                </div>
+                <div class="col-span-2">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Email Address</span>
+                    <a href="mailto:{{ req.student.user.email }}" class="text-mit-orange hover:underline font-bold">{{ req.student.user.email }}</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alumni Info Card -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Alumnus (Recipient)</h3>
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1M19 20a2 2 0 002-2V8a2 2 0 00-2-2h-5a2 2 0 00-2 2v12a2 2 0 002 2h5z" /></svg>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-mit-blue/10 border border-mit-blue/15 text-mit-blue flex items-center justify-center font-extrabold text-base select-none">
+                    {{ req.alumni.user.username|slice:":2"|upper }}
+                </div>
+                <div class="space-y-0.5">
+                    <h4 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+                        {{ req.alumni.user.first_name }} {{ req.alumni.user.last_name }}
+                    </h4>
+                    <p class="text-xs text-slate-500 font-bold">
+                        {% if req.alumni.designation %}{{ req.alumni.designation }}{% else %}Alumnus{% endif %}
+                        {% if req.alumni.company %} at {{ req.alumni.company }}{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-y-3 gap-x-2 pt-2 text-xs font-semibold text-slate-600">
+                <div>
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Department</span>
+                    <span class="text-slate-800 font-bold">{{ req.alumni.department }}</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Graduation Year</span>
+                    <span class="text-slate-800 font-bold">Class of {{ req.alumni.graduation_year }}</span>
+                </div>
+                <div class="col-span-2">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Email Address</span>
+                    {% if req.status == 'ACCEPTED' or req.status == 'COMPLETED' or is_admin %}
+                    <a href="mailto:{{ req.alumni.user.email }}" class="text-mit-blue hover:underline font-bold">{{ req.alumni.user.email }}</a>
+                    {% else %}
+                    <span class="text-slate-400 italic text-[11px]">Hidden until request is accepted</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Body Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-4">
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-3 border-b border-slate-100">Message Content</h3>
+        <div class="text-sm font-medium text-slate-700 whitespace-pre-line leading-relaxed">
+            {{ req.message }}
+        </div>
+    </div>
+
+    <!-- Actions Panel -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 bg-slate-50 border border-slate-200 rounded-2xl">
+        <div class="text-xs text-slate-500 font-semibold">
+            Status: <span class="font-extrabold text-slate-700 capitalize">{{ req.get_status_display }}</span> &bull; Last updated: {{ req.updated_at|date:"M d, Y H:i" }}
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <!-- Student cancels pending request -->
+            {% if is_student and req.status == 'PENDING' %}
+            <form method="POST" action="{% url 'student_cancel_request' req.id %}" onsubmit="return confirm('Are you sure you want to cancel this pending mentorship request?');">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center justify-center px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all uppercase tracking-wider shadow-md shadow-rose-600/10">
+                    Cancel Request
+                </button>
+            </form>
+            {% endif %}
+
+            <!-- Alumni accepts, declines, or completes request -->
+            {% if is_alumni %}
+                {% if req.status == 'PENDING' %}
+                <form method="POST" action="{% url 'alumni_update_request_status' req.id 'ACCEPTED' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center justify-center px-5 py-3 bg-mit-blue hover:bg-mit-blue-dark text-white rounded-xl text-xs font-black transition-all uppercase tracking-wider shadow-md shadow-mit-blue/15">
+                        Accept Request
+                    </button>
+                </form>
+                <form method="POST" action="{% url 'alumni_update_request_status' req.id 'REJECTED' %}" class="inline" onsubmit="return confirm('Are you sure you want to decline this request?');">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center justify-center px-5 py-3 border border-rose-100 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-all uppercase tracking-wider">
+                        Decline Request
+                    </button>
+                </form>
+                {% elif req.status == 'ACCEPTED' %}
+                <form method="POST" action="{% url 'alumni_update_request_status' req.id 'COMPLETED' %}" class="inline" onsubmit="return confirm('Mark this mentorship connection as completed?');">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center justify-center px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all uppercase tracking-wider shadow-md shadow-emerald-600/10">
+                        Mark as Completed
+                    </button>
+                </form>
+                {% endif %}
+            {% endif %}
+
+            <!-- Admin deletes request -->
+            {% if is_admin %}
+            <form method="POST" action="{% url 'admin_delete_request' req.id %}" onsubmit="return confirm('Are you sure you want to permanently delete this mentorship request record?');">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center justify-center px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all uppercase tracking-wider shadow-md shadow-rose-600/10">
+                    Delete Record
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

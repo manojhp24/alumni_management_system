@@ -1,0 +1,417 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Participant & Attendance Board - SAMS Admin{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Events</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Participants Board</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+    <!-- Header Block -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Event Participants Board</h1>
+            <p class="text-xs text-slate-500 font-semibold mt-1">Monitor campus event registrations, update attendance states, and download reports.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'admin_export_participants' %}?search={{ q_search }}&event_id={{ q_event }}&status={{ q_status }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-md shadow-emerald-600/15 transition-all duration-200 uppercase tracking-wider">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV Roster
+            </a>
+            <a href="{% url 'admin_events_list' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-900 shadow-md transition-all duration-200 uppercase tracking-wider">
+                Manage Events List
+            </a>
+        </div>
+    </div>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+    <div class="space-y-3">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl text-xs font-bold border flex items-center justify-between {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.style.display='none'" class="text-lg leading-none font-bold hover:opacity-75">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Statistics Cards Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+            <span class="block text-[9px] font-black text-slate-400 uppercase tracking-wider">Total Registered</span>
+            <span class="text-2xl font-black text-slate-800 block mt-1">{{ total_registered }}</span>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+            <span class="block text-[9px] font-black text-emerald-500 uppercase tracking-wider">Total Attended</span>
+            <span class="text-2xl font-black text-emerald-600 block mt-1">{{ total_attended }}</span>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+            <span class="block text-[9px] font-black text-slate-500 uppercase tracking-wider">Total Absent</span>
+            <span class="text-2xl font-black text-slate-600 block mt-1">{{ total_absent }}</span>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
+            <span class="block text-[9px] font-black text-rose-500 uppercase tracking-wider">Total Cancelled</span>
+            <span class="text-2xl font-black text-rose-600 block mt-1">{{ total_cancelled }}</span>
+        </div>
+        <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm col-span-2 lg:col-span-1">
+            <span class="block text-[9px] font-black text-slate-400 uppercase tracking-wider">Grand Total Logged</span>
+            <span class="text-2xl font-black text-slate-700 block mt-1">{{ grand_total }}</span>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Search Keyword -->
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <input type="text" name="search" value="{{ q_search }}" class="block w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white" placeholder="Search by Student or Email...">
+            </div>
+
+            <!-- Event Filter -->
+            <div>
+                <select name="event_id" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white">
+                    <option value="">All Scheduled Events</option>
+                    {% for event in events_list %}
+                    <option value="{{ event.id }}" {% if q_event == event.id|stringformat:"i" %}selected{% endif %}>{{ event.title }} ({{ event.date|date:"Y-m-d" }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Attendance Status Filter -->
+            <div>
+                <select name="status" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white">
+                    <option value="">All Attendance Statuses</option>
+                    {% for key, val in status_choices %}
+                    <option value="{{ key }}" {% if q_status == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-3 bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-900 transition-colors uppercase tracking-wider">
+                    Apply Filters
+                </button>
+                {% if q_search or q_event or q_status %}
+                <a href="?" class="inline-flex items-center justify-center px-4 py-3 border border-slate-200 bg-white text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        {% if page_obj.object_list %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <th class="px-6 py-4">Participant</th>
+                        <th class="px-6 py-4">Event Context</th>
+                        <th class="px-6 py-4">Registration Date</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4">Check-In Time / Remarks</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                    {% for reg in page_obj.object_list %}
+                    <tr class="hover:bg-slate-50/50 transition-all">
+                        <!-- Participant Username & Email -->
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-slate-800 text-xs font-extrabold uppercase tracking-wide">
+                                    {{ reg.user.first_name }} {{ reg.user.last_name }}
+                                </span>
+                                <span class="text-[9px] text-slate-400 font-semibold lowercase">
+                                    @{{ reg.user.username }} &bull; {{ reg.user.email }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Event Context -->
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col max-w-xs">
+                                <span class="text-slate-800 font-extrabold truncate">{{ reg.event.title }}</span>
+                                <span class="text-[9px] text-slate-400 font-semibold uppercase">
+                                    {{ reg.event.date|date:"Y-m-d" }} &bull; {{ reg.event.venue }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Registration Date -->
+                        <td class="px-6 py-4 text-slate-400 font-semibold">
+                            {{ reg.registration_date|date:"Y-m-d H:i" }}
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td class="px-6 py-4">
+                            {% if reg.attendance_status == 'REGISTERED' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                Registered
+                            </span>
+                            {% elif reg.attendance_status == 'ATTENDED' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Attended
+                            </span>
+                            {% elif reg.attendance_status == 'ABSENT' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-100 text-slate-500 border border-slate-200">
+                                Absent
+                            </span>
+                            {% elif reg.attendance_status == 'CANCELLED' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                Cancelled
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Check-in Time & Remarks -->
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-slate-700">
+                                    {% if reg.check_in_time %}{{ reg.check_in_time|date:"H:i" }} check-in{% else %}-{% endif %}
+                                </span>
+                                <span class="text-[9.5px] text-slate-400 font-medium italic truncate max-w-[150px]">
+                                    {{ reg.remarks|default:"" }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick="openAttendanceModal({{ reg.id }}, '{{ reg.user.username }}', '{{ reg.attendance_status }}', '{{ reg.remarks|escapejs }}')" class="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors text-[10px] uppercase font-black tracking-wider">
+                                    Mark Status
+                                </button>
+                                <button type="button" onclick="openDeleteModal({{ reg.id }}, '{{ reg.user.username }}', '{{ reg.event.title|escapejs }}')" class="inline-flex items-center gap-1 px-3 py-1.5 border border-rose-100 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition-colors text-[10px] uppercase font-black tracking-wider">
+                                    Remove
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-16 text-center">
+            <div class="w-16 h-16 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400 shadow-inner">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-700 uppercase tracking-wider">No Participant Entries Found</h3>
+            <p class="text-xs text-slate-400 font-semibold mt-1 max-w-sm mx-auto leading-relaxed">No users have registered for selected events yet, or your filters did not yield any results.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-4 rounded-2xl shadow-sm">
+        <div class="flex flex-1 justify-between sm:hidden">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">Previous</a>
+            {% else %}
+            <span class="relative inline-flex items-center rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-xs font-semibold text-slate-300">Previous</span>
+            {% endif %}
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">Next</a>
+            {% else %}
+            <span class="relative inline-flex items-center rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-xs font-semibold text-slate-300">Next</span>
+            {% endif %}
+        </div>
+        <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs text-slate-500 font-semibold">
+                    Showing <span class="font-extrabold text-slate-700">{{ page_obj.start_index }}</span> to <span class="font-extrabold text-slate-700">{{ page_obj.end_index }}</span> of <span class="font-extrabold text-slate-700">{{ page_obj.paginator.count }}</span> entries
+                </p>
+            </div>
+            <div>
+                <nav class="isolate inline-flex -space-x-px rounded-xl shadow-sm bg-white" aria-label="Pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-l-xl px-3 py-2 text-slate-400 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" /></svg>
+                    </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <span class="relative z-10 inline-flex items-center bg-mit-green px-4 py-2 text-xs font-black text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mit-green">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-r-xl px-3 py-2 text-slate-400 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" /></svg>
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Attendance/Check-In Status Dialog Modal -->
+<div id="attendance-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <div id="attendance-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
+    
+    <div id="attendance-modal-panel" class="relative bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl border border-slate-100 transform scale-95 opacity-0 transition-all duration-300">
+        <button type="button" onclick="closeAttendanceModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div class="p-6">
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-4">Mark Status & Attendance: <span id="modal-participant-name" class="text-mit-green"></span></h3>
+            
+            <form id="attendance-form" method="POST" class="space-y-4">
+                {% csrf_token %}
+                
+                <div class="space-y-1.5">
+                    <label for="id_attendance_status" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Attendance Status</label>
+                    <select name="attendance_status" id="id_attendance_status" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white">
+                        {% for val, display in status_choices %}
+                        <option value="{{ val }}">{{ display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="id_remarks" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Remarks</label>
+                    <textarea name="remarks" id="id_remarks" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white h-24" placeholder="Enter attendance/check-in remarks..."></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeAttendanceModal()" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                        Dismiss
+                    </button>
+                    <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-mit-green hover:bg-mit-green-dark text-white rounded-xl text-xs font-black transition-colors uppercase tracking-wider shadow-md shadow-mit-green/10">
+                        Save Status
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Deletion Prompt Modal -->
+<div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <div id="delete-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
+    
+    <div id="delete-modal-panel" class="relative bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl border border-slate-100 transform scale-95 opacity-0 transition-all duration-300">
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div class="p-6">
+            <div class="w-12 h-12 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center mb-4 text-rose-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </div>
+            
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-2">Delete Registration Record</h3>
+            <p class="text-xs text-slate-500 font-semibold leading-relaxed mb-6">
+                Are you sure you want to delete <span id="delete-participant-username" class="font-extrabold text-slate-700"></span>'s booking record for <span id="delete-event-title" class="font-extrabold text-slate-700"></span>? This will permanently delete this registration data.
+            </p>
+            
+            <form id="delete-form" method="POST" class="flex gap-3">
+                {% csrf_token %}
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors uppercase tracking-wider shadow-md shadow-rose-600/10">
+                    Yes, Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openAttendanceModal(regId, participantName, status, remarks) {
+        const modal = document.getElementById('attendance-modal');
+        const backdrop = document.getElementById('attendance-modal-backdrop');
+        const panel = document.getElementById('attendance-modal-panel');
+        const nameSpan = document.getElementById('modal-participant-name');
+        const form = document.getElementById('attendance-form');
+        const statusField = document.getElementById('id_attendance_status');
+        const remarksField = document.getElementById('id_remarks');
+
+        nameSpan.textContent = "@" + participantName;
+        statusField.value = status;
+        remarksField.value = remarks;
+        form.action = `/events/admin/participants/attendance/${regId}/`;
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            panel.classList.remove('scale-95', 'opacity-0');
+            panel.classList.add('scale-100', 'opacity-100');
+        }, 50);
+    }
+    
+    function closeAttendanceModal() {
+        const modal = document.getElementById('attendance-modal');
+        const backdrop = document.getElementById('attendance-modal-backdrop');
+        const panel = document.getElementById('attendance-modal-panel');
+        
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('scale-100', 'opacity-100');
+        panel.classList.add('scale-95', 'opacity-0');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    function openDeleteModal(regId, username, eventTitle) {
+        const modal = document.getElementById('delete-modal');
+        const backdrop = document.getElementById('delete-modal-backdrop');
+        const panel = document.getElementById('delete-modal-panel');
+        const userSpan = document.getElementById('delete-participant-username');
+        const eventSpan = document.getElementById('delete-event-title');
+        const form = document.getElementById('delete-form');
+
+        userSpan.textContent = "@" + username;
+        eventSpan.textContent = eventTitle;
+        form.action = `/events/admin/participants/delete/${regId}/`;
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            panel.classList.remove('scale-95', 'opacity-0');
+            panel.classList.add('scale-100', 'opacity-100');
+        }, 50);
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        const backdrop = document.getElementById('delete-modal-backdrop');
+        const panel = document.getElementById('delete-modal-panel');
+        
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('scale-100', 'opacity-100');
+        panel.classList.add('scale-95', 'opacity-0');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+</script>
+{% endblock %}

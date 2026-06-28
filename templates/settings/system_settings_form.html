@@ -1,0 +1,145 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Edit System Settings - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'admin_settings_dashboard' %}" class="text-slate-500 hover:text-slate-700 transition-colors font-sans">Settings</a>
+<span class="text-slate-300">/</span>
+<span class="text-slate-700 font-extrabold font-sans">Global Preferences</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-4xl mx-auto">
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm space-y-6">
+        
+        <!-- Header -->
+        <div class="space-y-1">
+            <h1 class="text-lg font-black text-slate-800 uppercase tracking-wider font-sans">Edit Global Preferences</h1>
+            <p class="text-xs text-slate-400 font-semibold">Centralized controls for SAMS branding, upload guidelines, and system uptime.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-8">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="p-3 bg-rose-50 border border-rose-100 rounded-xl text-xs font-bold text-rose-700">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- College details -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest pb-1 border-b border-slate-100 font-sans">College Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">College Name</label>
+                        {{ form.college_name }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Academic Year</label>
+                        {{ form.academic_year }}
+                    </div>
+                    <div class="space-y-1.5 sm:col-span-2">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">College Address</label>
+                        {{ form.college_address }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Contact Number</label>
+                        {{ form.contact_number }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Website URL</label>
+                        {{ form.website }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">College Logo</label>
+                        {{ form.college_logo }}
+                        {% if settings.college_logo %}
+                        <p class="text-[9px] text-slate-400 font-bold mt-1">Current: <a href="{{ settings.college_logo.url }}" target="_blank" class="text-mit-green hover:underline">View Logo</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest pb-1 border-b border-slate-100 font-sans">Social Media Channels</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Facebook URL</label>
+                        {{ form.facebook_url }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">LinkedIn URL</label>
+                        {{ form.linkedin_url }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Twitter/X URL</label>
+                        {{ form.twitter_url }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- System settings -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-widest pb-1 border-b border-slate-100 font-sans">System Variables & Limits</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Maximum File Upload Size (MB)</label>
+                        {{ form.max_upload_size }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Allowed File Types</label>
+                        {{ form.allowed_file_types }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Pagination size (rows per page)</label>
+                        {{ form.pagination_size }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Date Format String</label>
+                        {{ form.date_format }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Time Zone</label>
+                        {{ form.time_zone }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Default Profile Picture</label>
+                        {{ form.default_profile_image }}
+                        {% if settings.default_profile_image %}
+                        <p class="text-[9px] text-slate-400 font-bold mt-1">Current: <a href="{{ settings.default_profile_image.url }}" target="_blank" class="text-mit-green hover:underline">View Avatar</a></p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="sm:col-span-2 p-4 bg-amber-50 rounded-2xl border border-amber-100 flex items-center justify-between gap-4">
+                        <div>
+                            <h4 class="text-xs font-black text-amber-800 uppercase tracking-wider">Enable Maintenance Mode</h4>
+                            <p class="text-[10px] text-amber-600 font-bold mt-0.5">Locks SAMS out. Non-admin users will immediately receive a 503 Maintenance Mode screen.</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            {{ form.maintenance_mode }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit buttons -->
+            <div class="flex items-center gap-2 pt-6 border-t border-slate-100">
+                <button type="submit" class="px-5 py-2.5 bg-mit-green hover:bg-mit-green-dark text-white text-xs font-black rounded-xl shadow-md transition-colors uppercase tracking-wider">
+                    Save Config
+                </button>
+                <a href="{% url 'admin_settings_dashboard' %}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-black rounded-xl transition-colors uppercase tracking-wider">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

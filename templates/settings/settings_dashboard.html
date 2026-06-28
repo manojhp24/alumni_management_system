@@ -1,0 +1,156 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}System Settings - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-700 font-extrabold font-sans">Settings & Configurations</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+
+    <!-- Brand and welcome header -->
+    <div class="relative bg-gradient-to-r from-mit-green to-mit-green-dark text-white rounded-3xl p-8 shadow-lg overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <span class="px-3 py-1 bg-white/20 text-white text-[10px] font-black tracking-widest uppercase rounded-full">Configurations Console</span>
+                <h1 class="text-3xl font-black mt-2 font-sans">System Settings</h1>
+                <p class="text-sm text-white/85 mt-1 font-medium font-sans">Centralized database configuration panel, dynamic presets, master academic listings, and user controls.</p>
+            </div>
+            <div class="flex-shrink-0">
+                <a href="{% url 'admin_settings_update' %}" class="px-5 py-2.5 bg-white text-mit-green font-bold text-xs rounded-xl shadow-md hover:bg-slate-50 transition-colors uppercase tracking-wider font-sans">Edit Global Preferences</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Configuration Categories Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Column 1: Core Parameters & Users -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100 font-sans">Accounts Control</h3>
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-mit-green-light text-mit-green flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-extrabold text-slate-800">User Accounts List</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ total_users }} Total Users registered ({{ active_users }} active, {{ inactive_users }} locked/deactivated).</p>
+                        <a href="{% url 'admin_users_list' %}" class="inline-block mt-3 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Manage Users &raquo;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- College preferences summary card -->
+            <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100 font-sans">Preferences Summary</h3>
+                <div class="space-y-3.5 text-xs font-bold text-slate-500">
+                    <p class="flex justify-between"><span class="text-slate-400">College Name:</span> <span class="text-slate-800">{{ settings.college_name }}</span></p>
+                    <p class="flex justify-between"><span class="text-slate-400">Academic Year:</span> <span class="text-slate-800">{{ settings.academic_year }}</span></p>
+                    <p class="flex justify-between"><span class="text-slate-400">Time Zone:</span> <span class="text-slate-800">{{ settings.time_zone }}</span></p>
+                    <p class="flex justify-between"><span class="text-slate-400">Max Upload Size:</span> <span class="text-slate-800">{{ settings.max_upload_size }} MB</span></p>
+                    <p class="flex justify-between"><span class="text-slate-400">Pagination Size:</span> <span class="text-slate-800">{{ settings.pagination_size }} rows</span></p>
+                    <p class="flex justify-between"><span class="text-slate-400">Maintenance Mode:</span> 
+                        <span class="inline-block px-2 py-0.5 text-[9px] font-black rounded uppercase tracking-wider {% if settings.maintenance_mode %}bg-amber-100 text-amber-700{% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                            {% if settings.maintenance_mode %}Enabled{% else %}Disabled{% endif %}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columns 2 & 3: Master Data categories -->
+        <div class="md:col-span-2 bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-6">
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider pb-2 border-b border-slate-100 font-sans">Master Data Management</h3>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Academic branches card -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Departments</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ dept_count }} departments configured.</p>
+                        <a href="{% url 'admin_department_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+
+                <!-- Academic Batches -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Academic Batches</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ batch_count }} batches listed.</p>
+                        <a href="{% url 'admin_batch_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+
+                <!-- Courses -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Courses</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ course_count }} course syllabi defined.</p>
+                        <a href="{% url 'admin_course_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+
+                <!-- Corporate partners/companies -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Companies</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ company_count }} companies registered.</p>
+                        <a href="{% url 'admin_company_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+
+                <!-- Job Categories -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Job Categories</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ job_cat_count }} categories listed.</p>
+                        <a href="{% url 'admin_job_category_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+
+                <!-- Event Categories -->
+                <div class="p-5 border border-slate-100 rounded-2xl hover:border-mit-green/30 transition-all flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5a2 2 0 10-2 2h2zm0 8V9m0 6a2 2 0 112 2h-2zm0 0v-1a2 2 0 10-2 2h2z" /></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Event Categories</h4>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">{{ event_cat_count }} categories defined.</p>
+                        <a href="{% url 'admin_event_category_list' %}" class="inline-block mt-2.5 text-[10px] font-black text-mit-green hover:underline uppercase tracking-wider">Configure &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Announcements - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors">Portal</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Notice Board</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Notice Board</h1>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Stay updated with the latest notifications and announcements.</p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Controls: Search & Category Filter -->
+    <div class="bg-white border border-slate-100 p-6 rounded-3xl shadow-sm space-y-6">
+        <form method="GET" action="{% url 'notices_list' %}" class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+            <!-- Search bar -->
+            <div class="relative flex-1 max-w-md">
+                <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search notices by title, content..." 
+                       class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-2xl text-sm font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-slate-50/50">
+                <div class="absolute left-3.5 top-3.5 text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+            </div>
+
+            <!-- Preserve Category if searching -->
+            {% if category %}
+                <input type="hidden" name="category" value="{{ category }}">
+            {% endif %}
+
+            <div class="flex items-center gap-2">
+                {% if q or category %}
+                    <a href="{% url 'notices_list' %}" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition-all duration-200 uppercase tracking-wider">
+                        Clear Filters
+                    </a>
+                {% endif %}
+                <button type="submit" class="px-5 py-3 bg-{{ theme_colors.primary }} hover:bg-{{ theme_colors.primary }}-dark text-white font-extrabold text-xs rounded-xl shadow-md shadow-{{ theme_colors.primary }}/15 hover:shadow-lg transition-all duration-200 uppercase tracking-wider">
+                    Search
+                </button>
+            </div>
+        </form>
+
+        <!-- Category Filter Pills -->
+        <div class="border-t border-slate-100 pt-4">
+            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Categories</span>
+            <div class="flex flex-wrap gap-2">
+                <!-- All -->
+                <a href="?{% if q %}q={{ q }}&{% endif %}" 
+                   class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 border 
+                   {% if not category %}bg-{{ theme_colors.primary }} text-white border-{{ theme_colors.primary }} shadow-sm{% else %}bg-white text-slate-600 border-slate-200 hover:bg-slate-50{% endif %}">
+                    All Categories
+                </a>
+                <!-- Categories -->
+                {% for cat_code, cat_name in categories %}
+                    <a href="?category={{ cat_code }}{% if q %}&q={{ q }}{% endif %}" 
+                       class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 border 
+                       {% if category == cat_code %}bg-{{ theme_colors.primary }} text-white border-{{ theme_colors.primary }} shadow-sm{% else %}bg-white text-slate-600 border-slate-200 hover:bg-slate-50{% endif %}">
+                        {{ cat_name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Notices Feed -->
+    <div class="space-y-4">
+        {% if page_obj %}
+            {% for notice in page_obj %}
+            <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm transition-all duration-200 hover:shadow-md relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4
+                {% if not notice.is_read %}border-l-4 border-l-{{ theme_colors.primary }} bg-{{ theme_colors.primary }}/5{% endif %}">
+                
+                <div class="space-y-2.5 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Category Badge -->
+                        <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border bg-slate-50 text-slate-600 border-slate-200">
+                            {{ notice.get_category_display }}
+                        </span>
+                        
+                        <!-- Target Audience -->
+                        <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border bg-slate-50 text-slate-600 border-slate-200">
+                            Audience: {{ notice.get_target_audience_display }}
+                        </span>
+
+                        <!-- Unread badge -->
+                        {% if not notice.is_read %}
+                            <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border bg-rose-50 text-rose-700 border-rose-100 animate-pulse flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                New Announcement
+                            </span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest border bg-slate-50 text-slate-400 border-slate-200">
+                                Read
+                            </span>
+                        {% endif %}
+
+                        <span class="text-xs font-bold text-slate-400">Published on {{ notice.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+
+                    <!-- Notice Title -->
+                    <h3 class="text-base font-extrabold text-slate-800 tracking-tight group">
+                        <a href="{% url 'notice_detail' notice.id %}" class="hover:text-{{ theme_colors.primary }} transition-colors">
+                            {{ notice.title }}
+                        </a>
+                    </h3>
+
+                    <!-- Text Snippet -->
+                    <p class="text-xs text-slate-500 font-semibold leading-relaxed line-clamp-2">
+                        {{ notice.content }}
+                    </p>
+
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+                        <span>Posted by: <span class="text-slate-600 font-extrabold">{{ notice.created_by.username }}</span></span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-3 self-end md:self-center">
+                    <!-- Quick Mark as Read -->
+                    {% if not notice.is_read %}
+                        <a href="{% url 'notice_mark_read' notice.id %}" title="Mark as Read" 
+                           class="p-2 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-300 rounded-xl transition-all duration-200">
+                            <svg class="w-4 h-4 text-{{ theme_colors.primary }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'notice_detail' notice.id %}" class="px-4 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-black text-xs rounded-xl transition-colors uppercase tracking-wider">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="flex items-center justify-between border-t border-slate-100 pt-6">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="relative inline-flex items-center px-4 py-2 border border-slate-300 text-xs font-bold rounded-md text-slate-700 bg-white hover:bg-slate-50">
+                            Previous
+                        </a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="ml-3 relative inline-flex items-center px-4 py-2 border border-slate-300 text-xs font-bold rounded-md text-slate-700 bg-white hover:bg-slate-50">
+                            Next
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            Showing page <span class="font-extrabold text-slate-700">{{ page_obj.number }}</span> of <span class="font-extrabold text-slate-700">{{ page_obj.paginator.num_pages }}</span> pages
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            {% if page_obj.has_previous %}
+                                <a href="?page=1{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-slate-300 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    First
+                                </a>
+                                <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="relative inline-flex items-center px-2 py-2 border border-slate-300 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    Prev
+                                </a>
+                            {% endif %}
+                            
+                            <span class="relative inline-flex items-center px-4 py-2 border border-slate-300 bg-{{ theme_colors.primary }}/5 text-xs font-bold text-{{ theme_colors.primary }}">
+                                {{ page_obj.number }}
+                            </span>
+
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="relative inline-flex items-center px-2 py-2 border border-slate-300 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    Next
+                                </a>
+                                <a href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}{% if category %}&category={{ category }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-slate-300 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    Last
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-sm">
+                <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <p class="text-sm font-bold text-slate-400">No notices found.</p>
+                <p class="text-xs text-slate-400/80 mt-1 font-semibold">There are no notices posted matching your criteria or filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

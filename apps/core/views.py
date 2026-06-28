@@ -1,3 +1,1 @@
-from django.shortcuts import render
-
-# Create your views here.
+# SAMS Core shared views (Deprecated - views moved to modular apps)

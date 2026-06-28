@@ -1,0 +1,483 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Admin Dashboard - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-700 font-extrabold">Admin Dashboard</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+    
+    <!-- Welcome Card -->
+    <div class="relative bg-gradient-to-r from-mit-green to-mit-green-dark text-white rounded-3xl p-8 shadow-lg overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+                <span class="px-3 py-1 bg-white/20 text-white text-[10px] font-black tracking-widest uppercase rounded-full">Administration Portal</span>
+                <h1 class="text-3xl font-black mt-2">Welcome Back, Admin!</h1>
+                <p class="text-sm text-white/85 mt-1 font-medium">Verify profiles, review reports, and monitor student-alumni interactions.</p>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'admin_reports' %}" class="px-5 py-2.5 bg-white text-mit-green font-bold text-xs rounded-xl shadow-md hover:bg-slate-50 transition-colors uppercase tracking-wider">View Reports</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% elif message.tags == 'warning' %}bg-amber-50 border-amber-100 text-amber-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% elif message.tags == 'warning' %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 9 Statistics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Students -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Students</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_students }}</span>
+            </div>
+        </div>
+
+        <!-- Alumni -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Alumni</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_alumni }}</span>
+            </div>
+        </div>
+
+        <!-- Pending Approvals -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-amber-50 rounded-2xl text-amber-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Pending Approvals</span>
+                <span class="text-2xl font-black text-slate-800">{{ pending_alumni|length }}</span>
+            </div>
+        </div>
+
+        <!-- Approved Alumni -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-emerald-50 rounded-2xl text-emerald-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Approved Alumni</span>
+                <span class="text-2xl font-black text-slate-800">{{ approved_alumni }}</span>
+            </div>
+        </div>
+
+        <!-- Rejected Alumni -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-rose-50 rounded-2xl text-rose-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Rejected Alumni</span>
+                <span class="text-2xl font-black text-slate-800">{{ rejected_alumni }}</span>
+            </div>
+        </div>
+
+        <!-- Events -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Events</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_events }}</span>
+            </div>
+        </div>
+
+        <!-- Event Registrations -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Event Registrations</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_event_registrations }}</span>
+            </div>
+        </div>
+
+        <!-- Total Feedback -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Feedback</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_feedback }}</span>
+            </div>
+        </div>
+
+        <!-- Communication Requests -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all duration-300">
+            <div class="p-4 bg-mit-green-light rounded-2xl text-mit-green">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            </div>
+            <div>
+                <span class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Comm. Requests</span>
+                <span class="text-2xl font-black text-slate-800">{{ total_communication_requests }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Alumni by Department -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Alumni by Department</h4>
+            <div class="relative h-60">
+                <canvas id="chartAlumniDept"></canvas>
+            </div>
+        </div>
+
+        <!-- Alumni by Graduation Year -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Alumni by Graduation Year</h4>
+            <div class="relative h-60">
+                <canvas id="chartAlumniYear"></canvas>
+            </div>
+        </div>
+
+        <!-- Alumni by Company -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Alumni by Company</h4>
+            <div class="relative h-60">
+                <canvas id="chartAlumniCompany"></canvas>
+            </div>
+        </div>
+
+        <!-- Monthly Registrations -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm md:col-span-2 lg:col-span-2">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Monthly Registrations (Last 12 M)</h4>
+            <div class="relative h-60">
+                <canvas id="chartMonthlyReg"></canvas>
+            </div>
+        </div>
+
+        <!-- Feedback Status Distribution -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm col-span-1">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Feedback Distribution</h4>
+            <div class="relative h-60">
+                <canvas id="chartFeedbackStatus"></canvas>
+            </div>
+        </div>
+
+        <!-- Event Participation -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm md:col-span-2 lg:col-span-3">
+            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider mb-4">Event Participation</h4>
+            <div class="relative h-60">
+                <canvas id="chartEventPart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Widgets Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Pending Alumni Approvals -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Pending Alumni Approvals</h3>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800">
+                    {{ pending_alumni|length }} Requests
+                </span>
+            </div>
+            {% if pending_alumni %}
+            <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto pr-2">
+                {% for alumni in pending_alumni %}
+                <div class="py-3 flex items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-800">{{ alumni.user.username }}</p>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">
+                            Class of {{ alumni.graduation_year }} | {{ alumni.department }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <form action="{% url 'admin_dashboard' %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="alumni_id" value="{{ alumni.id }}">
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black rounded-lg shadow-sm">Approve</button>
+                        </form>
+                        <form action="{% url 'admin_dashboard' %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="alumni_id" value="{{ alumni.id }}">
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="px-2.5 py-1 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black rounded-lg shadow-sm">Reject</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-xs text-slate-400 font-bold text-center py-6">All profiles approved!</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Students -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Recent Registrations (Students)</h3>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+                {% for student in recent_students %}
+                <div class="py-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-800">{{ student.user.username }}</p>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">USN: {{ student.usn }} | {{ student.department }}</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-bold">{{ student.batch }}</span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400 font-bold text-center py-6">No students registered yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Alumni -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Recent Registrations (Alumni)</h3>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+                {% for alumni in recent_alumni %}
+                <div class="py-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-800">{{ alumni.user.username }}</p>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">
+                            {{ alumni.designation|default:"-" }} at <span class="font-bold text-slate-600">{{ alumni.company|default:"-" }}</span>
+                        </p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[9px] font-black {% if alumni.approval_status == 'APPROVED' %}bg-emerald-50 text-emerald-700{% elif alumni.approval_status == 'PENDING' %}bg-amber-50 text-amber-700{% else %}bg-rose-50 text-rose-700{% endif %}">
+                        {{ alumni.approval_status }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400 font-bold text-center py-6">No alumni registered yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Events -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Recent Events</h3>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+                {% for event in recent_events %}
+                <div class="py-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-800">{{ event.title }}</p>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">{{ event.venue }} | {{ event.date|date:"M d, Y" }}</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-bold">{{ event.time|time:"H:i" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400 font-bold text-center py-6">No events created yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Feedback -->
+        <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Recent Feedback</h3>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-[300px] overflow-y-auto">
+                {% for fb in recent_feedback %}
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <p class="text-xs font-extrabold text-slate-800">{{ fb.subject }}</p>
+                            <span class="px-1.5 py-0.5 bg-slate-100 rounded text-[9px] font-bold text-slate-600 uppercase tracking-wider">{{ fb.category }}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed truncate max-w-lg">{{ fb.message }}</p>
+                        <p class="text-[8px] text-slate-400 font-semibold mt-0.5">By: {{ fb.user.username }} | {{ fb.created_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <span class="self-start sm:self-auto px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider {% if fb.status == 'RESOLVED' %}bg-emerald-50 text-emerald-700{% elif fb.status == 'REVIEWED' %}bg-amber-50 text-amber-700{% else %}bg-rose-50 text-rose-700{% endif %}">
+                        {{ fb.status }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-slate-400 font-bold text-center py-6">No feedback submitted yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const rawChartData = JSON.parse('{{ chart_data_json|escapejs }}');
+        
+        // Helper to generate elegant color palettes matching MIT Green
+        const mitGreen = '#0fa14b';
+        const mitGreenDark = '#0b7e39';
+        const mitGreenLight = 'rgba(15, 161, 75, 0.15)';
+        const themeColors = [
+            '#0fa14b', '#2d3e94', '#f16522', '#64748b', 
+            '#06b6d4', '#8b5cf6', '#ec4899', '#f59e0b',
+            '#10b981', '#3b82f6'
+        ];
+
+        // 1. Alumni by Department
+        new Chart(document.getElementById('chartAlumniDept'), {
+            type: 'doughnut',
+            data: {
+                labels: rawChartData.alumni_by_dept.labels,
+                datasets: [{
+                    data: rawChartData.alumni_by_dept.data,
+                    backgroundColor: themeColors,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+
+        // 2. Alumni by Graduation Year
+        new Chart(document.getElementById('chartAlumniYear'), {
+            type: 'bar',
+            data: {
+                labels: rawChartData.alumni_by_year.labels,
+                datasets: [{
+                    label: 'Alumni',
+                    data: rawChartData.alumni_by_year.data,
+                    backgroundColor: mitGreen,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { weight: 'bold', size: 9 } } },
+                    x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+
+        // 3. Alumni by Company
+        new Chart(document.getElementById('chartAlumniCompany'), {
+            type: 'bar',
+            data: {
+                labels: rawChartData.alumni_by_company.labels,
+                datasets: [{
+                    label: 'Alumni Count',
+                    data: rawChartData.alumni_by_company.data,
+                    backgroundColor: '#2d3e94',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { weight: 'bold', size: 9 } } },
+                    y: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+
+        // 4. Monthly Registrations (Last 12 M)
+        new Chart(document.getElementById('chartMonthlyReg'), {
+            type: 'line',
+            data: {
+                labels: rawChartData.monthly_registrations.labels,
+                datasets: [{
+                    label: 'Registrations',
+                    data: rawChartData.monthly_registrations.data,
+                    borderColor: '#f16522',
+                    backgroundColor: 'rgba(241, 101, 34, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#f16522'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { weight: 'bold', size: 9 } } },
+                    x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+
+        // 5. Event Participation
+        new Chart(document.getElementById('chartEventPart'), {
+            type: 'bar',
+            data: {
+                labels: rawChartData.event_participation.labels,
+                datasets: [{
+                    label: 'Registrations',
+                    data: rawChartData.event_participation.data,
+                    backgroundColor: mitGreen,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { weight: 'bold', size: 9 } } },
+                    x: { grid: { display: false }, ticks: { font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+
+        // 6. Feedback Status Distribution
+        new Chart(document.getElementById('chartFeedbackStatus'), {
+            type: 'doughnut',
+            data: {
+                labels: rawChartData.feedback_status.labels,
+                datasets: [{
+                    data: rawChartData.feedback_status.data,
+                    backgroundColor: ['#f87171', '#fbbf24', '#34d399'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { weight: 'bold', size: 9 } } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

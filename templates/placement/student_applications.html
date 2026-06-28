@@ -1,0 +1,108 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}My Applications - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'job_list' %}" class="text-slate-500 hover:text-slate-700 transition-colors font-sans">Job Portal</a>
+<span class="text-slate-300">/</span>
+<span class="text-slate-700 font-extrabold font-sans">My Applications</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+    
+    <!-- Title block -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex items-center justify-between">
+        <div>
+            <h1 class="text-lg font-black text-slate-800 uppercase tracking-wider font-sans">My Applications</h1>
+            <p class="text-xs text-slate-400 mt-0.5 font-semibold">Track and manage your job and internship applications.</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mit-orange-light text-mit-orange">
+            {{ applications|length }} Applications
+        </span>
+    </div>
+
+    <!-- System Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Applications Table -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+        {% if applications %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead>
+                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th class="py-3 px-4">Job Details</th>
+                        <th class="py-3 px-4">Posted By</th>
+                        <th class="py-3 px-4">Applied Date</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+                    {% for app in applications %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-4 px-4">
+                            <div class="space-y-0.5">
+                                <a href="{% url 'job_detail' app.job.id %}" class="text-xs font-extrabold text-slate-800 hover:text-mit-orange transition-colors">
+                                    {{ app.job.title }}
+                                </a>
+                                <p class="text-[10px] text-slate-400 font-semibold">{{ app.job.company }} | {{ app.job.location }}</p>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 text-slate-600 font-bold">
+                            Alumni: {{ app.job.posted_by.user.username }}
+                        </td>
+                        <td class="py-4 px-4 text-slate-500">
+                            {{ app.applied_at|date:"M d, Y H:i" }}
+                        </td>
+                        <td class="py-4 px-4">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider
+                                {% if app.status == 'APPLIED' %}bg-blue-50 text-blue-700
+                                {% elif app.status == 'SHORTLISTED' %}bg-amber-50 text-amber-700
+                                {% elif app.status == 'REJECTED' %}bg-rose-50 text-rose-700
+                                {% elif app.status == 'HIRED' %}bg-emerald-50 text-emerald-700{% endif %}">
+                                {{ app.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-4 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                <a href="{% url 'job_detail' app.job.id %}" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px] rounded-lg transition-colors uppercase tracking-wider">
+                                    View
+                                </a>
+                                {% if app.status == 'APPLIED' %}
+                                <form action="{% url 'job_withdraw' app.id %}" method="POST" onsubmit="return confirm('Are you sure you want to withdraw this application?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-2.5 py-1.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-[10px] rounded-lg shadow-sm hover:shadow transition-colors uppercase tracking-wider">
+                                        Withdraw
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Reviewed</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-12 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <p class="text-sm font-bold text-slate-400">You haven't submitted any job applications yet.</p>
+            <a href="{% url 'job_list' %}" class="inline-block mt-3 text-xs font-black text-mit-orange hover:underline uppercase tracking-wider">Browse Careers</a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

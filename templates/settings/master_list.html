@@ -1,0 +1,129 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Manage {{ title }} - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'admin_settings_dashboard' %}" class="text-slate-500 hover:text-slate-700 transition-colors font-sans">Settings</a>
+<span class="text-slate-300">/</span>
+<span class="text-slate-700 font-extrabold font-sans">{{ title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+    
+    <!-- Title Section -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-lg font-black text-slate-800 uppercase tracking-wider font-sans">Master: {{ title }}</h1>
+            <p class="text-xs text-slate-400 mt-0.5 font-semibold">List, add, modify, or remove master records used throughout the platform.</p>
+        </div>
+        <div class="flex-shrink-0">
+            <a href="{% url create_url_name %}" class="px-5 py-2.5 bg-mit-green hover:bg-mit-green-dark text-white font-bold text-xs rounded-xl shadow-md transition-colors uppercase tracking-wider flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                Add {{ model_name|capfirst }}
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Master Items List -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+        {% if items %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead>
+                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        {% if model_name == "department" %}
+                            <th class="py-3 px-4">Code</th>
+                            <th class="py-3 px-4">Name</th>
+                            <th class="py-3 px-4">Status</th>
+                        {% elif model_name == "course" %}
+                            <th class="py-3 px-4">Course Code</th>
+                            <th class="py-3 px-4">Course Name</th>
+                            <th class="py-3 px-4">Department</th>
+                        {% else %}
+                            <th class="py-3 px-4">Name</th>
+                        {% endif %}
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+                    {% for item in items %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        {% if model_name == "department" %}
+                            <td class="py-4 px-4 font-black text-slate-800">{{ item.code }}</td>
+                            <td class="py-4 px-4 text-slate-700 font-bold">{{ item.name }}</td>
+                            <td class="py-4 px-4">
+                                <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider {% if item.is_active %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">
+                                    {% if item.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                        {% elif model_name == "course" %}
+                            <td class="py-4 px-4 font-black text-slate-800">{{ item.code }}</td>
+                            <td class="py-4 px-4 text-slate-700 font-bold">{{ item.name }}</td>
+                            <td class="py-4 px-4 text-slate-500 font-bold">{{ item.department.code }}</td>
+                        {% else %}
+                            <td class="py-4 px-4 font-bold text-slate-800">{{ item.name }}</td>
+                        {% endif %}
+                        
+                        <td class="py-4 px-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                {% if model_name == "department" %}
+                                    <form action="{% url 'admin_department_toggle' item.id %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px] rounded-lg transition-colors uppercase tracking-wider">
+                                            {% if item.is_active %}Deactivate{% else %}Activate{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <a href="{% if model_name == 'department' %}{% url 'admin_department_edit' item.id %}
+                                         {% elif model_name == 'batch' %}{% url 'admin_batch_edit' item.id %}
+                                         {% elif model_name == 'course' %}{% url 'admin_course_edit' item.id %}
+                                         {% elif model_name == 'company' %}{% url 'admin_company_edit' item.id %}
+                                         {% elif model_name == 'job_category' %}{% url 'admin_job_category_edit' item.id %}
+                                         {% elif model_name == 'event_category' %}{% url 'admin_event_category_edit' item.id %}{% endif %}" 
+                                   class="px-2.5 py-1.5 bg-mit-green hover:bg-mit-green-dark text-white text-[10px] font-black rounded-lg shadow-sm transition-colors uppercase tracking-wider">
+                                    Edit
+                                </a>
+
+                                <form action="{% if model_name == 'department' %}{% url 'admin_department_delete' item.id %}
+                                             {% elif model_name == 'batch' %}{% url 'admin_batch_delete' item.id %}
+                                             {% elif model_name == 'course' %}{% url 'admin_course_delete' item.id %}
+                                             {% elif model_name == 'company' %}{% url 'admin_company_delete' item.id %}
+                                             {% elif model_name == 'job_category' %}{% url 'admin_job_category_delete' item.id %}
+                                             {% elif model_name == 'event_category' %}{% url 'admin_event_category_delete' item.id %}{% endif %}" 
+                                      method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this master record? This may impact users or items associated with it.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-2.5 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black rounded-lg shadow-sm transition-colors uppercase tracking-wider">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-16 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            <p class="text-sm font-bold text-slate-400 font-sans">No master data configured for {{ title }}.</p>
+            <a href="{% url create_url_name %}" class="inline-block mt-3 text-xs font-black text-mit-green hover:underline uppercase tracking-wider">Add First Record</a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

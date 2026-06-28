@@ -1,0 +1,140 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Manage Users - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'admin_settings_dashboard' %}" class="text-slate-500 hover:text-slate-700 transition-colors font-sans">Settings</a>
+<span class="text-slate-300">/</span>
+<span class="text-slate-700 font-extrabold font-sans">User Management</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+    
+    <!-- Title Section -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 md:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-lg font-black text-slate-800 uppercase tracking-wider font-sans">User Accounts Management</h1>
+            <p class="text-xs text-slate-400 mt-0.5 font-semibold">Monitor accounts, reset credentials, activate, deactivate, or lock/unlock SAMS profiles.</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mit-green-light text-mit-green">
+            {{ users|length }} User Accounts
+        </span>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% else %}bg-rose-50 border-rose-100 text-rose-700{% endif %}">
+            <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Filter/Search Bar -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+        <form method="GET" class="flex flex-wrap items-center gap-4">
+            <!-- Search -->
+            <div class="flex-1 min-w-[240px] relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <input type="text" name="q" value="{{ q }}" placeholder="Search by username, email, full name..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-mit-green bg-slate-50 focus:bg-white transition-all">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-black rounded-xl transition-colors uppercase tracking-wider">
+                    Search
+                </button>
+                <a href="{% url 'admin_users_list' %}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-black rounded-xl transition-colors uppercase tracking-wider">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+        {% if users %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead>
+                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th class="py-3 px-4">Account details</th>
+                        <th class="py-3 px-4">Full Name</th>
+                        <th class="py-3 px-4">Joined Date</th>
+                        <th class="py-3 px-4">Logins Active</th>
+                        <th class="py-3 px-4 text-right">Administrative Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+                    {% for u in users %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <!-- Account Details -->
+                        <td class="py-4 px-4">
+                            <div class="space-y-0.5">
+                                <span class="text-xs font-extrabold text-slate-800">{{ u.username }}</span>
+                                <p class="text-[10px] text-slate-400 font-semibold">{{ u.email }}</p>
+                            </div>
+                        </td>
+
+                        <!-- Full Name -->
+                        <td class="py-4 px-4 text-slate-700 font-bold">
+                            {{ u.first_name }} {{ u.last_name|default:"" }}
+                            {% if u.is_superuser %}
+                            <span class="ml-1.5 px-2 py-0.5 rounded bg-mit-green-light text-mit-green text-[9px] font-black uppercase tracking-wider">Superuser</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Joined Date -->
+                        <td class="py-4 px-4 text-slate-500">
+                            {{ u.date_joined|date:"M d, Y H:i" }}
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td class="py-4 px-4">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider {% if u.is_active %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">
+                                {% if u.is_active %}Active{% else %}Locked / Disabled{% endif %}
+                            </span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="py-4 px-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                {% if u != request.user %}
+                                    <!-- Toggle Active (Activate/Deactivate and Lock/Unlock) -->
+                                    <form action="{% url 'admin_user_toggle_active' u.id %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1.5 {% if u.is_active %}bg-rose-50 hover:bg-rose-100 text-rose-700{% else %}bg-emerald-50 hover:bg-emerald-100 text-emerald-700{% endif %} font-bold text-[10px] rounded-lg transition-colors uppercase tracking-wider">
+                                            {% if u.is_active %}Deactivate / Lock{% else %}Activate / Unlock{% endif %}
+                                        </button>
+                                    </form>
+
+                                    <!-- Reset Password -->
+                                    <form action="{% url 'admin_user_reset_password' u.id %}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to reset the password for user {{ u.username }}? It will be set to the secure default: Sams@2026');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px] rounded-lg transition-colors uppercase tracking-wider">
+                                            Reset Password
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Self Account</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-16 text-center">
+            <p class="text-sm font-bold text-slate-400 font-sans">No user accounts found matching your query.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,369 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+<!-- Tailwind compilation trigger comments to force compiler to include dynamic class variants:
+bg-mit-green bg-mit-orange bg-mit-blue
+hover:bg-mit-green hover:bg-mit-orange hover:bg-mit-blue
+hover:bg-mit-green-dark hover:bg-mit-orange-dark hover:bg-mit-blue-dark
+text-mit-green text-mit-orange text-mit-blue
+focus:ring-mit-green/10 focus:ring-mit-orange/10 focus:ring-mit-blue/10
+focus:border-mit-green focus:border-mit-orange focus:border-mit-blue
+border-mit-green/30 border-mit-orange/30 border-mit-blue/30
+shadow-mit-green/20 shadow-mit-orange/20 shadow-mit-blue/20
+shadow-mit-green/10 shadow-mit-orange/10 shadow-mit-blue/10
+focus:border-mit-green focus:border-mit-orange focus:border-mit-blue
+focus:ring-mit-green/10 focus:ring-mit-orange/10 focus:ring-mit-blue/10
+-->
+
+{% block title %}Alumni Directory - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Directory</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Browse Alumni</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+    <!-- Header Block -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-800 tracking-tight">Alumni Directory</h1>
+            <p class="text-xs text-slate-500 font-semibold mt-1">Connect, network, and grow with the MIT Mysore alumni network.</p>
+        </div>
+        <div>
+            <button type="button" id="toggle-filters-btn" class="inline-flex items-center gap-2 px-4 py-2.5 border border-slate-200 bg-white rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition-all duration-200">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+                Filter Panel
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Filters Badges -->
+    {% if q_name or q_dept or q_year or q_company or q_designation or q_batch or q_status %}
+    <div class="flex flex-wrap items-center gap-2 p-3 bg-white border border-slate-100 rounded-2xl">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-1">Active Filters:</span>
+        
+        {% if q_name %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Name: "{{ q_name }}"
+            <a href="?{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_dept %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Department: {{ q_dept }}
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_year %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Graduation Year: {{ q_year }}
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_company %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Company: "{{ q_company }}"
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_designation %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Designation: "{{ q_designation }}"
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_batch %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Batch: "{{ q_batch }}"
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_status %}approval_status={{ q_status }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        {% if q_status %}
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+            Status: {{ q_status|title }}
+            <a href="?{% if q_name %}name={{ q_name }}&{% endif %}{% if q_dept %}department={{ q_dept }}&{% endif %}{% if q_year %}graduation_year={{ q_year }}&{% endif %}{% if q_company %}company={{ q_company }}&{% endif %}{% if q_designation %}designation={{ q_designation }}&{% endif %}{% if q_batch %}batch={{ q_batch }}&{% endif %}" class="hover:text-rose-600 font-extrabold text-sm">&times;</a>
+        </span>
+        {% endif %}
+
+        <a href="?" class="text-xs font-black text-rose-600 hover:text-rose-700 hover:underline uppercase tracking-wider ml-auto pr-2">Clear All</a>
+    </div>
+    {% endif %}
+
+    <!-- Search Form / Filter Drawer -->
+    <div id="filter-drawer" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hidden transition-all duration-300">
+        <form method="GET" id="search-form" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Name Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_name" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Name</label>
+                    <input type="text" name="name" id="id_name" value="{{ q_name }}" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white" placeholder="Search by name...">
+                </div>
+
+                <!-- Department Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_department" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Department</label>
+                    <select name="department" id="id_department" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white">
+                        <option value="">All Departments</option>
+                        <option value="CSE" {% if q_dept == 'CSE' %}selected{% endif %}>Computer Science & Engineering</option>
+                        <option value="ISE" {% if q_dept == 'ISE' %}selected{% endif %}>Information Science & Engineering</option>
+                        <option value="ECE" {% if q_dept == 'ECE' %}selected{% endif %}>Electronics & Communication Engineering</option>
+                        <option value="ME" {% if q_dept == 'ME' %}selected{% endif %}>Mechanical Engineering</option>
+                        <option value="CV" {% if q_dept == 'CV' %}selected{% endif %}>Civil Engineering</option>
+                        <option value="MCA" {% if q_dept == 'MCA' %}selected{% endif %}>Master of Computer Applications</option>
+                        <option value="MBA" {% if q_dept == 'MBA' %}selected{% endif %}>Master of Business Administration</option>
+                    </select>
+                </div>
+
+                <!-- Graduation Year Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_graduation_year" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Graduation Year</label>
+                    <select name="graduation_year" id="id_graduation_year" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white">
+                        <option value="">All Years</option>
+                        {% for yr in graduation_years %}
+                        <option value="{{ yr }}" {% if q_year == yr|stringformat:"s" %}selected{% endif %}>{{ yr }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Company Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_company" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Company</label>
+                    <input type="text" name="company" id="id_company" value="{{ q_company }}" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white" placeholder="Search by company...">
+                </div>
+
+                <!-- Designation Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_designation" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Designation</label>
+                    <input type="text" name="designation" id="id_designation" value="{{ q_designation }}" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white" placeholder="Search by designation...">
+                </div>
+
+                <!-- Batch Filter -->
+                <div class="space-y-1.5">
+                    <label for="id_batch" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Batch</label>
+                    <input type="text" name="batch" id="id_batch" value="{{ q_batch }}" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white" placeholder="e.g. 2020-2024 or 2024">
+                </div>
+
+                <!-- Approval Status (Admin only) -->
+                {% if user_role == 'admin' %}
+                <div class="space-y-1.5">
+                    <label for="id_approval_status" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Approval Status</label>
+                    <select name="approval_status" id="id_approval_status" class="block w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-{{ theme_colors.primary }} focus:ring-4 focus:ring-{{ theme_colors.primary }}/10 transition-all duration-200 bg-white">
+                        <option value="">All Statuses</option>
+                        <option value="APPROVED" {% if q_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                        <option value="PENDING" {% if q_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                        <option value="REJECTED" {% if q_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                <a href="?" class="px-5 py-2.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">Reset</a>
+                <button type="submit" class="px-5 py-2.5 bg-{{ theme_colors.primary }} hover:bg-{{ theme_colors.primary }}-dark text-white rounded-xl text-xs font-bold shadow-sm shadow-{{ theme_colors.primary }}/10 transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    Apply Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Loading/Skeleton Grid (Controlled by Javascript) -->
+    <div id="skeleton-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {% for i in "12345678" %}
+        <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm space-y-4 animate-pulse">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-slate-200 rounded-full"></div>
+                <div class="flex-1 space-y-2">
+                    <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+                    <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+                </div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-50">
+                <div class="h-3 bg-slate-100 rounded w-5/6"></div>
+                <div class="h-3 bg-slate-100 rounded w-2/3"></div>
+            </div>
+            <div class="h-9 bg-slate-200 rounded-xl w-full"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Main Results Layout -->
+    <div id="results-container">
+        {% if page_obj.object_list %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for profile in page_obj.object_list %}
+                    <!-- Alumni Profile Card -->
+                    <div class="bg-white border border-slate-100 hover:border-{{ theme_colors.primary }}/30 rounded-3xl p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
+                        
+                        <div>
+                            <!-- Header: Image/Avatar + Name + Status tag for Admin -->
+                            <div class="flex items-start gap-4">
+                                <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-slate-100 bg-slate-50 flex items-center justify-center text-{{ theme_colors.primary }} font-black text-lg uppercase flex-shrink-0">
+                                    {% if profile.profile_picture %}
+                                        <img src="{{ profile.profile_picture.url }}" alt="{{ profile.user.username }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                        <span>{{ profile.user.username|slice:":2" }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow min-w-0">
+                                    <h2 class="text-sm font-bold text-slate-800 truncate group-hover:text-{{ theme_colors.primary }} transition-colors" title="{{ profile.user.first_name|default:profile.user.username }} {{ profile.user.last_name|default:'' }}">
+                                        {{ profile.user.first_name|default:profile.user.username }} {{ profile.user.last_name|default:"" }}
+                                    </h2>
+                                    <p class="text-[10px] font-black uppercase tracking-wider text-{{ theme_colors.primary }} mt-0.5">{{ profile.department }} • {{ profile.graduation_year }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Professional Details -->
+                            <div class="mt-4 pt-3 border-t border-slate-50 text-xs text-slate-500 font-semibold space-y-1.5">
+                                <div class="flex items-center gap-2 truncate">
+                                    <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                                    <span class="truncate" title="{{ profile.company|default:'Not listed' }}">{{ profile.company|default:"-" }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 truncate">
+                                    <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                                    <span class="truncate" title="{{ profile.designation|default:'Not listed' }}">{{ profile.designation|default:"-" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Action & Status Badge (Admins) -->
+                        <div class="mt-5 space-y-3">
+                            {% if user_role == 'admin' %}
+                            <div class="flex items-center justify-between border-t border-slate-50 pt-2.5">
+                                <span class="inline-flex items-center justify-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg leading-none
+                                    {% if profile.approval_status == 'APPROVED' %}bg-emerald-50 text-emerald-600
+                                    {% elif profile.approval_status == 'PENDING' %}bg-amber-50 text-amber-600
+                                    {% else %}bg-rose-50 text-rose-600{% endif %}">
+                                    {{ profile.approval_status }}
+                                </span>
+                                <div class="flex items-center gap-3">
+                                    <a href="{% url 'admin_alumni_profile_edit' profile.id %}" class="text-[10px] font-bold text-slate-500 hover:text-mit-green transition-colors uppercase tracking-wider leading-none">Edit</a>
+                                    <form method="POST" action="{% url 'admin_alumni_profile_delete' profile.id %}" class="flex items-center" onsubmit="return confirm('Are you sure you want to permanently delete this alumni profile?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-[10px] font-bold text-rose-600 hover:text-rose-700 transition-colors uppercase tracking-wider leading-none">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <a href="{% url 'alumni_profile_detail' profile.id %}" class="block w-full py-2 bg-slate-50 {{ theme_colors.primary_hover }} hover:text-white rounded-xl text-center text-xs font-bold text-slate-700 transition-all duration-200">
+                                View Profile
+                            </a>
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination block -->
+            {% if page_obj.has_other_pages %}
+            <div class="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-6 py-4.5 shadow-sm mt-8">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 border border-slate-200 text-xs font-bold rounded-xl text-slate-700 bg-white hover:bg-slate-50">
+                            Previous
+                        </a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 border border-slate-200 text-xs font-bold rounded-xl text-slate-700 bg-white hover:bg-slate-50">
+                            Next
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            Showing <span class="font-extrabold text-slate-800">{{ page_obj.start_index }}</span> to <span class="font-extrabold text-slate-800">{{ page_obj.end_index }}</span> of <span class="font-extrabold text-slate-800">{{ page_obj.paginator.count }}</span> directory listings
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <!-- Prev Arrow -->
+                            {% if page_obj.has_previous %}
+                                <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-3 py-2 rounded-l-xl border border-slate-200 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                                </a>
+                            {% endif %}
+
+                            <!-- Page Numbers -->
+                            {% for p in page_obj.paginator.page_range %}
+                                {% if p == page_obj.number %}
+                                    <span class="relative inline-flex items-center px-4 py-2 border border-{{ theme_colors.primary }} bg-{{ theme_colors.primary }}/5 text-xs font-extrabold text-{{ theme_colors.primary }} z-10">{{ p }}</span>
+                                {% else %}
+                                    <a href="?page={{ p }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50">{{ p }}</a>
+                                {% endif %}
+                            {% endfor %}
+
+                            <!-- Next Arrow -->
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-3 py-2 rounded-r-xl border border-slate-200 bg-white text-xs font-medium text-slate-500 hover:bg-slate-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- Empty-State UI -->
+            <div class="bg-white border border-slate-100 rounded-3xl p-12 text-center shadow-sm space-y-4 max-w-lg mx-auto mt-12">
+                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto text-slate-400 border border-slate-100">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider">No Alumni Found</h3>
+                    <p class="text-xs text-slate-500 font-semibold leading-relaxed">No matching alumni were found with your search filters. Try broadening your criteria or reset the filters.</p>
+                </div>
+                <div class="pt-2">
+                    <a href="?" class="inline-flex items-center gap-1.5 px-4.5 py-2.5 bg-{{ theme_colors.primary }} hover:bg-{{ theme_colors.primary }}-dark text-white rounded-xl text-xs font-bold shadow-sm shadow-{{ theme_colors.primary }}/10 transition-colors">
+                        Reset Filters
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- JavaScript to control Filter toggle & Loading state -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggleBtn = document.getElementById('toggle-filters-btn');
+        const filterDrawer = document.getElementById('filter-drawer');
+        const searchForm = document.getElementById('search-form');
+        const resultsContainer = document.getElementById('results-container');
+        const skeletonGrid = document.getElementById('skeleton-grid');
+
+        // Toggle Filter Panel visibility
+        if (toggleBtn && filterDrawer) {
+            // Show filter panel if there are active search query parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.toString() !== '' && !urlParams.has('page')) {
+                filterDrawer.classList.remove('hidden');
+            }
+
+            toggleBtn.addEventListener('click', () => {
+                filterDrawer.classList.toggle('hidden');
+            });
+        }
+
+        // Show skeleton loading grid when applying search filters
+        if (searchForm && resultsContainer && skeletonGrid) {
+            searchForm.addEventListener('submit', () => {
+                resultsContainer.classList.add('hidden');
+                skeletonGrid.classList.remove('hidden');
+            });
+        }
+    });
+</script>
+{% endblock %}

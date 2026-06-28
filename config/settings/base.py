@@ -31,9 +31,20 @@ INSTALLED_APPS = [
 
     # Custom Core/Shared Apps
     'apps.core',
+    'apps.common',
 
     # Custom Feature Apps
-    'apps.authentication',
+    'apps.accounts',
+    'apps.profiles',
+    'apps.dashboard',
+    'apps.directory',
+    'apps.communication',
+    'apps.events',
+    'apps.notices',
+    'apps.feedback',
+    'apps.jobs',
+    'apps.reports',
+    'apps.settings_app',
 ]
 
 MIDDLEWARE = [
@@ -44,6 +55,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'apps.core.middleware.MaintenanceModeMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -59,6 +71,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.common.context_processors.user_role_context',
+                'apps.core.context_processors.system_settings_context',
             ],
         },
     },
@@ -107,3 +121,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Login URL mapping
+LOGIN_URL = 'login'

@@ -1,0 +1,74 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}{% if feedback %}Edit Feedback{% else %}Submit Feedback{% endif %} - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors">Portal</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<a href="{% url 'feedback_list' %}" class="text-slate-400 hover:text-slate-600 transition-colors">Feedback</a>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">{% if feedback %}Edit{% else %}Submit{% endif %} Feedback</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-6 max-w-2xl">
+    <!-- Back Navigation -->
+    <div>
+        <a href="{% url 'feedback_list' %}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-{{ theme_colors.primary }} transition-colors uppercase tracking-wider">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to My Feedback
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">{% if feedback %}Edit Feedback{% else %}Submit New Feedback{% endif %}</h1>
+        <p class="text-xs text-slate-500 font-semibold mt-0.5">{% if feedback %}Modify your pending feedback submission details.{% else %}Provide your thoughts, complaints, or suggestions to SAMS.{% endif %}</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white border border-slate-100 p-6 md:p-8 rounded-3xl shadow-sm space-y-6">
+        <form method="POST" action="{% if feedback %}{% url 'feedback_edit' feedback.id %}{% else %}{% url 'feedback_submit' %}{% endif %}" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- Subject -->
+            <div class="space-y-1.5">
+                <label for="id_subject" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Feedback Subject</label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                    <p class="text-[10px] font-bold text-rose-600">{{ form.subject.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Category -->
+            <div class="space-y-1.5">
+                <label for="id_category" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category</label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                    <p class="text-[10px] font-bold text-rose-600">{{ form.category.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Message -->
+            <div class="space-y-1.5">
+                <label for="id_message" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Feedback message</label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                    <p class="text-[10px] font-bold text-rose-600">{{ form.message.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex items-center gap-3 pt-2">
+                <a href="{% url 'feedback_list' %}" class="flex-1 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs rounded-xl transition-all duration-200 uppercase tracking-wider text-center">
+                    Cancel
+                </a>
+                <button type="submit" class="flex-1 py-3.5 bg-{{ theme_colors.primary }} hover:bg-{{ theme_colors.primary }}-dark text-white font-extrabold text-xs rounded-xl shadow-md shadow-{{ theme_colors.primary }}/15 hover:shadow-lg transition-all duration-200 uppercase tracking-wider">
+                    {% if feedback %}Save Changes{% else %}Publish Response{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

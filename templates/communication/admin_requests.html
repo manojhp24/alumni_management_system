@@ -1,0 +1,314 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Mentorship & Communication Monitor - SAMS Admin{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Communication</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">All Requests</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+    <!-- Header Block -->
+    <div>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Mentorship & Communication Monitor</h1>
+        <p class="text-xs text-slate-500 font-semibold mt-1">Audit and moderate student-alumni mentorship connections across the portal.</p>
+    </div>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+    <div class="space-y-3">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl text-xs font-bold border flex items-center justify-between {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.style.display='none'" class="text-lg leading-none font-bold hover:opacity-75">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Filter Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Search Keyword -->
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <input type="text" name="search" value="{{ q_search }}" class="block w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white" placeholder="Search by Student, Alumni, or Subject...">
+            </div>
+
+            <!-- Request Type Filter -->
+            <div>
+                <select name="type" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white">
+                    <option value="">All Request Types</option>
+                    {% for key, val in type_choices %}
+                    <option value="{{ key }}" {% if q_type == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+                <select name="status" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-mit-green focus:ring-4 focus:ring-mit-green/10 transition-all duration-200 bg-white">
+                    <option value="">All Statuses</option>
+                    {% for key, val in status_choices %}
+                    <option value="{{ key }}" {% if q_status == key %}selected{% endif %}>{{ val }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-3 bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-900 transition-colors uppercase tracking-wider">
+                    Apply Filters
+                </button>
+                {% if q_search or q_type or q_status %}
+                <a href="?" class="inline-flex items-center justify-center px-4 py-3 border border-slate-200 bg-white text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Requests Table/Grid -->
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        {% if page_obj.object_list %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                        <th class="px-6 py-4">Student</th>
+                        <th class="px-6 py-4">Alumni</th>
+                        <th class="px-6 py-4">Subject</th>
+                        <th class="px-6 py-4">Type</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                    {% for req in page_obj.object_list %}
+                    <tr class="hover:bg-slate-50/50 transition-all">
+                        <!-- Student Info -->
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-slate-800 text-xs font-extrabold uppercase tracking-wide">
+                                    {{ req.student.user.first_name }} {{ req.student.user.last_name }}
+                                </span>
+                                <span class="text-[9px] text-slate-400 font-semibold uppercase">
+                                    {{ req.student.usn }} &bull; {{ req.student.department }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Alumni Info -->
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col">
+                                <span class="text-slate-800 text-xs font-extrabold uppercase tracking-wide">
+                                    {{ req.alumni.user.first_name }} {{ req.alumni.user.last_name }}
+                                </span>
+                                <span class="text-[9px] text-slate-400 font-semibold uppercase">
+                                    Class '{{ req.alumni.graduation_year }} &bull; {{ req.alumni.department }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <!-- Subject -->
+                        <td class="px-6 py-4 max-w-xs truncate">
+                            <span class="text-slate-800 font-semibold">{{ req.subject }}</span>
+                        </td>
+
+                        <!-- Type -->
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">
+                                {{ req.get_request_type_display }}
+                            </span>
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td class="px-6 py-4">
+                            {% if req.status == 'PENDING' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                Pending
+                            </span>
+                            {% elif req.status == 'ACCEPTED' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-sky-50 text-sky-700 border border-sky-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                Approved
+                            </span>
+                            {% elif req.status == 'COMPLETED' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Completed
+                            </span>
+                            {% elif req.status == 'REJECTED' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                Declined
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Date -->
+                        <td class="px-6 py-4 text-slate-400 font-semibold">
+                            {{ req.created_at|date:"M d, Y" }}
+                        </td>
+
+                        <!-- Action Buttons -->
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2.5">
+                                <a href="{% url 'request_detail' req.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors text-[10px] uppercase font-black tracking-wider">
+                                    Inspect
+                                </a>
+                                <button type="button" onclick="openDeleteModal({{ req.id }}, '{{ req.student.user.first_name }} {{ req.student.user.last_name }}', '{{ req.alumni.user.first_name }} {{ req.alumni.user.last_name }}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-rose-100 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition-colors text-[10px] uppercase font-black tracking-wider">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-16 text-center">
+            <div class="w-16 h-16 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400 shadow-inner">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-700 uppercase tracking-wider">No Request Roster Found</h3>
+            <p class="text-xs text-slate-400 font-semibold mt-1 max-w-sm mx-auto leading-relaxed">No student-alumni communication records are logged in SAMS SAMS portal, or no records match the active search criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-4 rounded-2xl shadow-sm">
+        <div class="flex flex-1 justify-between sm:hidden">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">Previous</a>
+            {% else %}
+            <span class="relative inline-flex items-center rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-xs font-semibold text-slate-300">Previous</span>
+            {% endif %}
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors">Next</a>
+            {% else %}
+            <span class="relative inline-flex items-center rounded-xl border border-slate-100 bg-white px-4 py-2.5 text-xs font-semibold text-slate-300">Next</span>
+            {% endif %}
+        </div>
+        <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+            <div>
+                <p class="text-xs text-slate-500 font-semibold">
+                    Showing <span class="font-extrabold text-slate-700">{{ page_obj.start_index }}</span> to <span class="font-extrabold text-slate-700">{{ page_obj.end_index }}</span> of <span class="font-extrabold text-slate-700">{{ page_obj.paginator.count }}</span> requests
+                </p>
+            </div>
+            <div>
+                <nav class="isolate inline-flex -space-x-px rounded-xl shadow-sm bg-white" aria-label="Pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-l-xl px-3 py-2 text-slate-400 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">
+                        <span class="sr-only">Previous</span>
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" /></svg>
+                    </a>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <span class="relative z-10 inline-flex items-center bg-mit-green px-4 py-2 text-xs font-black text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mit-green">{{ num }}</span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center rounded-r-xl px-3 py-2 text-slate-400 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 transition-colors">
+                        <span class="sr-only">Next</span>
+                        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" /></svg>
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Admin Delete Confirmation Modal -->
+<div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div id="delete-modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
+    
+    <!-- Modal Content -->
+    <div id="delete-modal-panel" class="relative bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl border border-slate-100 transform scale-95 opacity-0 transition-all duration-300">
+        <!-- Close Button -->
+        <button type="button" onclick="closeDeleteModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <div class="p-6">
+            <div class="w-12 h-12 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center mb-4 text-rose-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            </div>
+            
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-2">Delete Mentorship Request</h3>
+            <p class="text-xs text-slate-500 font-semibold leading-relaxed mb-6">
+                Are you sure you want to delete the mentorship request from student <span id="delete-student-name" class="font-extrabold text-slate-700"></span> to alumnus <span id="delete-alumni-name" class="font-extrabold text-slate-700"></span>? This will permanently delete this record from the database.
+            </p>
+            
+            <form id="delete-form" method="POST" class="flex gap-3">
+                {% csrf_token %}
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    No, Cancel
+                </button>
+                <button type="submit" class="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors uppercase tracking-wider shadow-md shadow-rose-600/10">
+                    Yes, Delete Record
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDeleteModal(requestId, studentName, alumniName) {
+        const modal = document.getElementById('delete-modal');
+        const backdrop = document.getElementById('delete-modal-backdrop');
+        const panel = document.getElementById('delete-modal-panel');
+        const studentSpan = document.getElementById('delete-student-name');
+        const alumniSpan = document.getElementById('delete-alumni-name');
+        const form = document.getElementById('delete-form');
+        
+        studentSpan.textContent = studentName;
+        alumniSpan.textContent = alumniName;
+        form.action = `/communication/admin/delete/${requestId}/`;
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            backdrop.classList.remove('opacity-0');
+            backdrop.classList.add('opacity-100');
+            panel.classList.remove('scale-95', 'opacity-0');
+            panel.classList.add('scale-100', 'opacity-100');
+        }, 50);
+    }
+    
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        const backdrop = document.getElementById('delete-modal-backdrop');
+        const panel = document.getElementById('delete-modal-panel');
+        
+        backdrop.classList.remove('opacity-100');
+        backdrop.classList.add('opacity-0');
+        panel.classList.remove('scale-100', 'opacity-100');
+        panel.classList.add('scale-95', 'opacity-0');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+</script>
+{% endblock %}

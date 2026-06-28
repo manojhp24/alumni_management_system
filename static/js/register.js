@@ -9,7 +9,8 @@ function selectRegisterRole(role) {
 
     const inputs = [
         'reg-username', 'reg-email', 'reg-branch', 
-        'reg-grad-year', 'reg-roll-number', 'reg-current-year', 
+        'reg-grad-year', 'reg-alumni-phone', 'reg-company', 'reg-designation',
+        'reg-roll-number', 'reg-batch', 'reg-student-phone', 
         'reg-password', 'reg-confirm-password'
     ];
 
@@ -66,7 +67,9 @@ function selectRegisterRole(role) {
     }
 }
 
-// Default to alumni on startup
+// Default to the role set in the hidden input on startup
 window.addEventListener('DOMContentLoaded', () => {
-    selectRegisterRole('alumni');
+    const roleInput = document.getElementById('register-role-input');
+    const role = roleInput ? roleInput.value : 'alumni';
+    selectRegisterRole(role);
 });

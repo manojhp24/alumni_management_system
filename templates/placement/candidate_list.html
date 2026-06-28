@@ -1,0 +1,133 @@
+{% extends 'layouts/erp_base.html' %}
+{% block title %}Applicants for {{ job.title }} - SAMS{% endblock %}
+
+{% block breadcrumb %}
+<a href="{% url 'alumni_jobs_list' %}" class="text-slate-500 hover:text-slate-700 transition-colors font-sans">Job Portal</a>
+<span class="text-slate-300">/</span>
+<span class="text-slate-700 font-extrabold font-sans">Applicants List</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 space-y-8">
+    
+    <!-- Job details header block -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <h1 class="text-lg font-black text-slate-800 uppercase tracking-wider font-sans">Applicants: {{ job.title }}</h1>
+            <p class="text-xs text-slate-400 mt-0.5 font-semibold">{{ job.company }} | {{ job.location }}</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-mit-blue-light text-mit-blue">
+            {{ applications|length }} Applicants
+        </span>
+    </div>
+
+    <!-- Applicants Table -->
+    <div class="bg-white rounded-3xl border border-slate-100 p-6 shadow-sm">
+        {% if applications %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-100">
+                <thead>
+                    <tr class="text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <th class="py-3 px-4">Student Details</th>
+                        <th class="py-3 px-4">Contact Info</th>
+                        <th class="py-3 px-4">Cover Letter</th>
+                        <th class="py-3 px-4">Applied Date</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs font-medium text-slate-600">
+                    {% for app in applications %}
+                    <tr class="hover:bg-slate-50/50 transition-colors align-top">
+                        <!-- Student Details -->
+                        <td class="py-4 px-4">
+                            <div class="space-y-0.5">
+                                <span class="text-xs font-extrabold text-slate-800">{{ app.student.user.first_name }} {{ app.student.user.last_name }}</span>
+                                <p class="text-[10px] text-slate-400 font-semibold">USN: {{ app.student.usn }} | {{ app.student.department }} ({{ app.student.batch }})</p>
+                                <a href="{{ app.resume.url }}" target="_blank" class="inline-flex items-center gap-1 text-[10px] font-black text-mit-blue hover:underline uppercase tracking-wider pt-2">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    Download Resume
+                                </a>
+                            </div>
+                        </td>
+
+                        <!-- Contact Info -->
+                        <td class="py-4 px-4">
+                            <div class="space-y-0.5">
+                                <p class="text-slate-700 font-semibold">{{ app.student.user.email }}</p>
+                                <p class="text-slate-400 font-medium">{{ app.student.phone }}</p>
+                            </div>
+                        </td>
+
+                        <!-- Cover Letter -->
+                        <td class="py-4 px-4 max-w-xs">
+                            {% if app.cover_letter %}
+                            <p class="text-slate-500 text-[10px] leading-relaxed line-clamp-3 hover:line-clamp-none transition-all duration-300 font-medium cursor-pointer" title="Click to expand">
+                                {{ app.cover_letter }}
+                            </p>
+                            {% else %}
+                            <span class="text-slate-400 italic">No cover letter submitted</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Applied Date -->
+                        <td class="py-4 px-4 text-slate-500">
+                            {{ app.applied_at|date:"M d, Y H:i" }}
+                        </td>
+
+                        <!-- Status -->
+                        <td class="py-4 px-4">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider
+                                {% if app.status == 'APPLIED' %}bg-blue-50 text-blue-700
+                                {% elif app.status == 'SHORTLISTED' %}bg-amber-50 text-amber-700
+                                {% elif app.status == 'REJECTED' %}bg-rose-50 text-rose-700
+                                {% elif app.status == 'HIRED' %}bg-emerald-50 text-emerald-700{% endif %}">
+                                {{ app.get_status_display }}
+                            </span>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="py-4 px-4 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                {% if app.status == 'APPLIED' or app.status == 'SHORTLISTED' %}
+                                    <form action="{% url 'alumni_application_update_status' app.id 'SHORTLISTED' %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black rounded-lg shadow-sm transition-colors uppercase tracking-wider">
+                                            Shortlist
+                                        </button>
+                                    </form>
+                                    
+                                    <form action="{% url 'alumni_application_update_status' app.id 'REJECTED' %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black rounded-lg shadow-sm transition-colors uppercase tracking-wider">
+                                            Reject
+                                        </button>
+                                    </form>
+
+                                    <form action="{% url 'alumni_application_update_status' app.id 'HIRED' %}" method="POST" class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-2 py-1 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black rounded-lg shadow-sm transition-colors uppercase tracking-wider">
+                                            Hire
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Final Status Set</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="py-16 text-center">
+            <svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+            <p class="text-sm font-bold text-slate-400 font-sans">No applications have been received for this opportunity yet.</p>
+            <p class="text-xs text-slate-400/80 mt-1 font-semibold">Keep monitoring, applications will show up here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Send Communication Request - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Communication</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Send Request</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+    <!-- Header Block -->
+    <div>
+        <a href="{% url 'alumni_directory' %}" class="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-wider mb-4 group">
+            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Directory
+        </a>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Request Mentorship / Guidance</h1>
+        <p class="text-xs text-slate-500 font-semibold mt-1">Fill out the form below to send a communication request to an alumnus.</p>
+    </div>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+    <div class="space-y-3">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl text-xs font-bold border flex items-center justify-between {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-700 border-amber-200{% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.style.display='none'" class="text-lg leading-none font-bold hover:opacity-75">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Alumni Context Profile Card -->
+    <div class="bg-gradient-to-r from-mit-orange/5 to-amber-500/5 border border-mit-orange/15 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center gap-5 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-mit-orange text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-mit-orange/20 select-none">
+            {{ alumni.user.username|slice:":2"|upper }}
+        </div>
+        <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-base font-extrabold text-slate-800 uppercase tracking-wide">{{ alumni.user.first_name }} {{ alumni.user.last_name }}</h3>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-500">Alumni</span>
+            </div>
+            <p class="text-xs text-slate-600 font-bold">
+                {% if alumni.designation %}{{ alumni.designation }}{% endif %}
+                {% if alumni.company %} at <span class="text-slate-800 font-extrabold">{{ alumni.company }}</span>{% endif %}
+            </p>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                {{ alumni.department }} Dept &bull; Class of {{ alumni.graduation_year }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Request Form Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold space-y-1">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Request Type -->
+            <div class="space-y-2">
+                <label for="{{ form.request_type.id_for_label }}" class="block text-xs font-black text-slate-500 uppercase tracking-wider">Request Type</label>
+                {{ form.request_type }}
+                {% if form.request_type.errors %}
+                <p class="text-xs text-rose-600 font-bold mt-1">{{ form.request_type.errors.0 }}</p>
+                {% endif %}
+                <p class="text-[10px] text-slate-400 font-semibold mt-1">Select the category that best fits your inquiry.</p>
+            </div>
+
+            <!-- Subject -->
+            <div class="space-y-2">
+                <label for="{{ form.subject.id_for_label }}" class="block text-xs font-black text-slate-500 uppercase tracking-wider">Subject Line</label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                <p class="text-xs text-rose-600 font-bold mt-1">{{ form.subject.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Message -->
+            <div class="space-y-2">
+                <label for="{{ form.message.id_for_label }}" class="block text-xs font-black text-slate-500 uppercase tracking-wider">Detailed Message</label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                <p class="text-xs text-rose-600 font-bold mt-1">{{ form.message.errors.0 }}</p>
+                {% endif %}
+                <p class="text-[10px] text-slate-400 font-semibold mt-1">Introduce yourself, outline what guidance you're seeking, and define your expectations clearly.</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <a href="{% url 'alumni_directory' %}" class="inline-flex items-center justify-center px-5 py-3 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors uppercase tracking-wider">
+                    Cancel
+                </a>
+                <button type="submit" class="inline-flex items-center justify-center px-6 py-3 bg-mit-orange text-white rounded-xl text-xs font-black hover:bg-mit-orange-dark shadow-md shadow-mit-orange/20 hover:shadow-lg transition-all duration-200 uppercase tracking-wider">
+                    Send Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

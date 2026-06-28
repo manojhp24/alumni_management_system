@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MIT Mysore - Alumni Portal{% endblock %}</title>
+    
+    <!-- Load Static Files -->
+    {% load static %}
+    
+    <!-- Montserrat Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    
+    <!-- Compiled Tailwind CSS -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col h-full text-slate-800 antialiased font-sans">
+
+    <!-- Premium Navigation Header -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Branding / Logo -->
+                <a href="{% url 'landing' %}" class="flex items-center space-x-3 group">
+                    <!-- SVG Crest inspired by Maharaja Institute logo -->
+                    <div class="relative w-12 h-12 flex items-center justify-center bg-mit-blue/5 rounded-full border border-mit-blue/10 group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Circular Crest background -->
+                            <circle cx="50" cy="50" r="45" stroke="#2d3e94" stroke-width="4" />
+                            <circle cx="50" cy="50" r="40" stroke="#f16522" stroke-width="1.5" stroke-dasharray="4 2" />
+                            <!-- Letter M -->
+                            <path d="M28 65V35L42 52L50 42L58 52L72 35V65" stroke="#f16522" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                            <!-- Letter I Dot as Green -->
+                            <circle cx="50" cy="62" r="5" fill="#0fa14b" />
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-extrabold tracking-wider text-mit-blue-dark leading-tight uppercase">Maharaja Institute</span>
+                        <span class="text-xs font-semibold tracking-widest text-mit-orange uppercase leading-none">of Technology Mysore</span>
+                    </div>
+                </a>
+
+                <!-- Nav Menu Items -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="{% url 'landing' %}" class="text-sm font-semibold text-slate-600 hover:text-mit-blue transition-colors">Home</a>
+                    <a href="#" class="text-sm font-semibold text-slate-600 hover:text-mit-blue transition-colors">About</a>
+                    <a href="#" class="text-sm font-semibold text-slate-600 hover:text-mit-blue transition-colors">Directory</a>
+                    <a href="#" class="text-sm font-semibold text-slate-600 hover:text-mit-blue transition-colors">Events</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center space-x-3">
+                            <span class="text-xs font-bold text-slate-500 hidden sm:inline">
+                                Logged in as: <span class="text-slate-800 font-extrabold">{{ user.username }}</span>
+                            </span>
+                            {% if user.is_superuser or user.is_staff %}
+                                <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 text-xs font-bold text-white bg-mit-green hover:bg-mit-green-dark rounded-lg shadow-md shadow-mit-green/10 hover:shadow-lg transition-all duration-200">Dashboard</a>
+                            {% elif user.student_profile %}
+                                <a href="{% url 'student_dashboard' %}" class="px-4 py-2 text-xs font-bold text-white bg-mit-orange hover:bg-mit-orange-dark rounded-lg shadow-md shadow-mit-orange/10 hover:shadow-lg transition-all duration-200">Dashboard</a>
+                            {% elif user.alumni_profile %}
+                                <a href="{% url 'alumni_dashboard' %}" class="px-4 py-2 text-xs font-bold text-white bg-mit-blue hover:bg-mit-blue-dark rounded-lg shadow-md shadow-mit-blue/10 hover:shadow-lg transition-all duration-200">Dashboard</a>
+                            {% endif %}
+                            <a href="{% url 'logout' %}" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-all duration-200">
+                                Log Out
+                            </a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="px-5 py-2.5 text-sm font-bold text-mit-blue hover:text-mit-blue-dark hover:bg-mit-blue-light/50 rounded-lg transition-all duration-200">
+                            Log In
+                        </a>
+                        <a href="{% url 'register' %}" class="px-5 py-2.5 text-sm font-bold text-white bg-mit-blue hover:bg-mit-blue-dark rounded-lg shadow-md shadow-mit-blue/10 hover:shadow-lg hover:shadow-mit-blue/20 transition-all duration-200">
+                            Sign Up
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Professional Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Branding info -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 flex items-center justify-center bg-white/5 rounded-full border border-white/10">
+                            <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="45" stroke="#f0f3ff" stroke-width="4" />
+                                <path d="M28 65V35L42 52L50 42L58 52L72 35V65" stroke="#f16522" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="50" cy="62" r="5" fill="#0fa14b" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-black text-white tracking-widest uppercase">MIT MYSORE</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Fostering life-long connections, collaboration, and professional success between alumni and current students.
+                    </p>
+                </div>
+
+                <!-- Links 1 -->
+                <div>
+                    <h3 class="text-xs font-bold text-white tracking-widest uppercase mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="{% url 'landing' %}" class="hover:text-white transition-colors">Home Portal</a></li>
+                        <li><a href="{% url 'login' %}" class="hover:text-white transition-colors">Login Access</a></li>
+                        <li><a href="{% url 'register' %}" class="hover:text-white transition-colors">Register Account</a></li>
+                    </ul>
+                </div>
+
+                <!-- Links 2 -->
+                <div>
+                    <h3 class="text-xs font-bold text-white tracking-widest uppercase mb-4">Portals</h3>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="{% url 'login' %}?role=alumni" class="hover:text-white transition-colors">Alumni Network</a></li>
+                        <li><a href="{% url 'login' %}?role=student" class="hover:text-white transition-colors">Student Board</a></li>
+                        <li><a href="{% url 'login' %}?role=admin" class="hover:text-white transition-colors">Administrator Panel</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contacts -->
+                <div>
+                    <h3 class="text-xs font-bold text-white tracking-widest uppercase mb-4">Contact Inst.</h3>
+                    <p class="text-xs leading-loose">
+                        Maharaja Institute of Technology Mysore<br>
+                        Belawadi, Srirangapatna Taluk, Mandya - 571477<br>
+                        Email: info@mitmysore.in
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-12 pt-8 border-t border-slate-800 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between">
+                <span>&copy; 2026 Maharaja Institute of Technology Mysore. All rights reserved.</span>
+                <div class="flex space-x-4 mt-4 sm:mt-0">
+                    <a href="#" class="hover:text-slate-300">Privacy Policy</a>
+                    <a href="#" class="hover:text-slate-300">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

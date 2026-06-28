@@ -1,0 +1,193 @@
+{% extends 'layouts/erp_base.html' %}
+{% load static %}
+
+{% block title %}Edit Alumni Profile - MIT Mysore{% endblock %}
+
+{% block breadcrumb %}
+<span class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Directory</span>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<a href="{% url 'alumni_directory' %}" class="text-slate-400 hover:text-slate-600 transition-colors uppercase">Browse</a>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<a href="{% url 'alumni_profile_detail' profile.id %}" class="text-slate-400 hover:text-slate-600 transition-colors uppercase">{{ profile.user.username }}</a>
+<svg class="w-3.5 h-3.5 text-slate-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+<span class="text-slate-700 font-extrabold">Edit</span>
+{% endblock %}
+
+{% block content %}
+<div class="p-6 md:p-8 max-w-4xl mx-auto space-y-6">
+    <!-- Back Button -->
+    <div>
+        <a href="{% url 'alumni_profile_detail' profile.id %}" class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-mit-green transition-colors uppercase tracking-wider">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            Back to Profile
+        </a>
+    </div>
+
+    <!-- Edit Card Form -->
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+        <!-- Header -->
+        <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/50">
+            <h1 class="text-lg font-black text-slate-800 tracking-tight">Edit Alumni Record</h1>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">Modify database attributes and approval status for {{ profile.user.username }}.</p>
+        </div>
+
+        <!-- Form -->
+        <form method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-xs font-semibold text-rose-600 space-y-1">
+                {% for err in form.non_field_errors %}
+                    <p>{{ err }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Section 1: User details -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Account Credentials</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="space-y-1.5">
+                        <label for="id_first_name" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">First Name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_last_name" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last Name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_email" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Academic & Employment details -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Professional Profile</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label for="id_department" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Department</label>
+                        {{ form.department }}
+                        {% if form.department.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.department.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_graduation_year" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Graduation Year</label>
+                        {{ form.graduation_year }}
+                        {% if form.graduation_year.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.graduation_year.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_company" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Current Company</label>
+                        {{ form.company }}
+                        {% if form.company.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.company.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_designation" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Job Designation</label>
+                        {{ form.designation }}
+                        {% if form.designation.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.designation.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Contact details -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Contact & Links</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label for="id_phone" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Phone Number</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.phone.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_linkedin_url" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">LinkedIn URL</label>
+                        {{ form.linkedin_url }}
+                        {% if form.linkedin_url.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.linkedin_url.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Bio / Achievements -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Achievements & Bio</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="space-y-1.5">
+                        <label for="id_bio" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Bio / Description</label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.bio.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="id_achievements" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Professional Achievements</label>
+                        {{ form.achievements }}
+                        {% if form.achievements.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.achievements.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Picture and status -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pb-1 border-b border-slate-100">Media & Administration</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Profile Picture Upload -->
+                    <div class="space-y-1.5">
+                        <label for="id_profile_picture" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Profile Photo</label>
+                        <div class="flex items-center gap-4 p-4 border border-slate-100 rounded-2xl bg-slate-50/50">
+                            {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Current Photo" class="w-12 h-12 rounded-full object-cover border border-slate-200">
+                            {% endif %}
+                            <div class="flex-grow text-xs">
+                                {{ form.profile_picture }}
+                            </div>
+                        </div>
+                        {% if form.profile_picture.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.profile_picture.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Approval Status -->
+                    <div class="space-y-1.5">
+                        <label for="id_approval_status" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest">Approval Registration Status</label>
+                        {{ form.approval_status }}
+                        {% if form.approval_status.errors %}
+                            <p class="text-[10px] font-bold text-rose-500 mt-1">{{ form.approval_status.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="flex justify-end gap-3 pt-6 border-t border-slate-100">
+                <a href="{% url 'alumni_profile_detail' profile.id %}" class="px-5 py-2.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">Cancel</a>
+                <button type="submit" class="px-5 py-2.5 bg-mit-green hover:bg-mit-green-dark text-white rounded-xl text-xs font-bold shadow-sm shadow-mit-green/10 transition-colors">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

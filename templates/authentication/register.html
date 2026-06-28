@@ -37,59 +37,123 @@
             </div>
         </div>
 
+        <!-- System Messages & Validation Errors -->
+        {% if messages %}
+        <div class="space-y-2 mb-6">
+            {% for message in messages %}
+            <div class="p-3.5 rounded-xl text-xs font-bold border flex items-center gap-2 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700{% elif message.tags == 'warning' %}bg-amber-50 border-amber-100 text-amber-700{% elif message.tags == 'error' %}bg-rose-50 border-rose-100 text-rose-700{% else %}bg-blue-50 border-blue-100 text-blue-700{% endif %}">
+                <span class="w-1.5 h-1.5 rounded-full {% if message.tags == 'success' %}bg-emerald-500{% elif message.tags == 'warning' %}bg-amber-500{% elif message.tags == 'error' %}bg-rose-500{% else %}bg-blue-500{% endif %}"></span>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if student_form.errors or alumni_form.errors %}
+        <div class="p-3.5 bg-rose-50 border border-rose-100 rounded-xl text-xs font-bold text-rose-700 space-y-1 mb-6">
+            {% if active_role == 'student' %}
+                {% if student_form.non_field_errors %}
+                    {% for error in student_form.non_field_errors %}
+                        <p class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-500 inline-block"></span>{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+                {% for field in student_form %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-500 inline-block"></span>{{ field.label }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                {% if alumni_form.non_field_errors %}
+                    {% for error in alumni_form.non_field_errors %}
+                        <p class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-500 inline-block"></span>{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+                {% for field in alumni_form %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p class="flex items-center gap-1.5"><span class="w-1 h-1 rounded-full bg-rose-500 inline-block"></span>{{ field.label }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+
         <!-- Form -->
-        <form action="#" method="POST" class="space-y-5">
-            <input type="hidden" name="role" id="register-role-input" value="alumni">
+        <form action="{% url 'register' %}" method="POST" class="space-y-5">
+            {% csrf_token %}
+            <input type="hidden" name="role" id="register-role-input" value="{{ active_role|default:'alumni' }}">
             
             <!-- Dual columns for Username & Email -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="space-y-1.5">
                     <label for="reg-username" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Username</label>
-                    <input id="reg-username" name="username" type="text" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="username">
+                    <input id="reg-username" name="username" type="text" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="username" value="{% if active_role == 'student' %}{{ student_form.username.value|default:'' }}{% else %}{{ alumni_form.username.value|default:'' }}{% endif %}">
                 </div>
                 <div class="space-y-1.5">
                     <label for="reg-email" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Email Address</label>
-                    <input id="reg-email" name="email" type="email" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="name@email.com">
+                    <input id="reg-email" name="email" type="email" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="name@email.com" value="{% if active_role == 'student' %}{{ student_form.email.value|default:'' }}{% else %}{{ alumni_form.email.value|default:'' }}{% endif %}">
                 </div>
             </div>
 
             <!-- Contextual fields - Branch (Common) -->
             <div class="space-y-1.5">
                 <label for="reg-branch" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Branch / Department</label>
-                <select id="reg-branch" name="branch" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white">
-                    <option value="" disabled selected>Select Department</option>
-                    <option value="CSE">Computer Science & Engineering</option>
-                    <option value="ISE">Information Science & Engineering</option>
-                    <option value="ECE">Electronics & Communication Engineering</option>
-                    <option value="ME">Mechanical Engineering</option>
-                    <option value="CV">Civil Engineering</option>
-                    <option value="MCA">Master of Computer Applications</option>
-                    <option value="MBA">Master of Business Administration</option>
+                <select id="reg-branch" name="department" required class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white">
+                    {% with selected_dept=student_form.department.value|default:alumni_form.department.value %}
+                    <option value="" disabled {% if not selected_dept %}selected{% endif %}>Select Department</option>
+                    <option value="CSE" {% if selected_dept == 'CSE' %}selected{% endif %}>Computer Science & Engineering</option>
+                    <option value="ISE" {% if selected_dept == 'ISE' %}selected{% endif %}>Information Science & Engineering</option>
+                    <option value="ECE" {% if selected_dept == 'ECE' %}selected{% endif %}>Electronics & Communication Engineering</option>
+                    <option value="ME" {% if selected_dept == 'ME' %}selected{% endif %}>Mechanical Engineering</option>
+                    <option value="CV" {% if selected_dept == 'CV' %}selected{% endif %}>Civil Engineering</option>
+                    <option value="MCA" {% if selected_dept == 'MCA' %}selected{% endif %}>Master of Computer Applications</option>
+                    <option value="MBA" {% if selected_dept == 'MBA' %}selected{% endif %}>Master of Business Administration</option>
+                    {% endwith %}
                 </select>
             </div>
 
             <!-- Alumni Specific Fields -->
             <div id="alumni-fields" class="space-y-5">
-                <div class="space-y-1.5">
-                    <label for="reg-grad-year" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Graduation Year</label>
-                    <input id="reg-grad-year" name="graduation_year" type="number" min="2000" max="2030" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 2020">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                        <label for="reg-grad-year" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Graduation Year</label>
+                        <input id="reg-grad-year" name="graduation_year" type="number" min="2000" max="2030" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 2020" value="{{ alumni_form.graduation_year.value|default:'' }}">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="reg-alumni-phone" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Phone Number</label>
+                        <input id="reg-alumni-phone" name="alumni_phone" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 9876543210" value="{{ alumni_form.alumni_phone.value|default:'' }}">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                        <label for="reg-company" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Company</label>
+                        <input id="reg-company" name="company" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. Google" value="{{ alumni_form.company.value|default:'' }}">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="reg-designation" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Designation</label>
+                        <input id="reg-designation" name="designation" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. Software Engineer" value="{{ alumni_form.designation.value|default:'' }}">
+                    </div>
                 </div>
             </div>
 
             <!-- Student Specific Fields -->
-            <div id="student-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-5 hidden">
-                <div class="space-y-1.5">
-                    <label for="reg-roll-number" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">USN / Roll Number</label>
-                    <input id="reg-roll-number" name="roll_number" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 4MH20CS001">
+            <div id="student-fields" class="space-y-5 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                        <label for="reg-roll-number" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">USN / Roll Number</label>
+                        <input id="reg-roll-number" name="usn" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 4MH20CS001" value="{{ student_form.usn.value|default:'' }}">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="reg-batch" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Batch (Year of Entry)</label>
+                        <input id="reg-batch" name="batch" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 2022-2026" value="{{ student_form.batch.value|default:'' }}">
+                    </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label for="reg-current-year" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Current Year of Study</label>
-                    <select id="reg-current-year" name="current_year" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white">
-                        <option value="1">1st Year</option>
-                        <option value="2">2nd Year</option>
-                        <option value="3">3rd Year</option>
-                        <option value="4">4th Year</option>
-                    </select>
+                    <label for="reg-student-phone" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Phone Number</label>
+                    <input id="reg-student-phone" name="student_phone" type="text" class="block w-full px-4 py-3 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none transition-all duration-200 bg-white" placeholder="e.g. 9876543210" value="{{ student_form.student_phone.value|default:'' }}">
                 </div>
             </div>
 
