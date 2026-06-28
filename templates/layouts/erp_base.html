@@ -381,6 +381,49 @@
         </div>
     </div>
 
+    <!-- Global Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl border border-slate-100 p-6 shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div class="space-y-1.5 flex-1">
+                    <h3 id="confirm-modal-title" class="text-sm font-black text-slate-800 uppercase tracking-wider">Confirm Action</h3>
+                    <p id="confirm-modal-message" class="text-xs text-slate-500 font-semibold leading-relaxed">Are you sure you want to proceed with this action?</p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button type="button" id="confirm-modal-cancel" class="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50 border border-slate-200 rounded-xl transition-all">
+                    Cancel
+                </button>
+                <button type="button" id="confirm-modal-confirm" class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md shadow-rose-600/10 hover:shadow-lg transition-all">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="fixed top-6 right-6 z-[100] flex flex-col gap-3 max-w-sm pointer-events-none">
+        <!-- Toasts are dynamically added here -->
+    </div>
+
+    {% if messages %}
+    <script>
+        window.djangoMessages = [
+            {% for message in messages %}
+            {
+                "level": "{{ message.tags }}",
+                "message": "{{ message|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+    </script>
+    {% endif %}
+
     <!-- ERP Interaction Script -->
     <script src="{% static 'js/erp.js' %}"></script>
 </body>
