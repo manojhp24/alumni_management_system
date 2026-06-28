@@ -266,7 +266,7 @@ focus:ring-mit-green/10 focus:ring-mit-orange/10 focus:ring-mit-blue/10
 
             <!-- Pagination block -->
             {% if page_obj.has_other_pages %}
-            <div class="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-6 py-4.5 shadow-sm mt-8">
+            <div class="flex items-center justify-between bg-white border border-slate-100 rounded-2xl px-6 py-4 shadow-sm mt-8">
                 <div class="flex-1 flex justify-between sm:hidden">
                     {% if page_obj.has_previous %}
                         <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="relative inline-flex items-center px-4 py-2 border border-slate-200 text-xs font-bold rounded-xl text-slate-700 bg-white hover:bg-slate-50">
